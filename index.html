@@ -1,237 +1,698 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Это начало конца</title>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Great+Vibes&display=swap');
+:root{--black:#070707;--gold:#d7b36a;--gold-soft:#9f824d;--white:#f2eee5}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:var(--white)}
+body{font-family:"Cormorant Garamond",Georgia,serif;overflow-x:hidden}
+button,input{font:inherit}button{cursor:pointer}
+.screen{position:fixed;inset:0;display:none;overflow:hidden;background:var(--black)}
+.screen.active{display:block}
+.matte{background:radial-gradient(ellipse at 50% 18%,rgba(181,145,78,.12),transparent 38%),radial-gradient(ellipse at 18% 82%,rgba(120,96,58,.07),transparent 38%),#080808}
 
-* {
-    box-sizing: border-box;
+#home{overflow-y:auto}.home-wrap{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:7vh 22px 5vh;position:relative}
+.forest,.snow{position:absolute;inset:0;pointer-events:none}.forest{z-index:0}.snow{z-index:1;opacity:.5;background-image:radial-gradient(2px 2px at 20% 30%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff 99%,transparent),radial-gradient(1px 1px at 40% 80%,#fff 99%,transparent);background-size:180px 180px;animation:snow 12s linear infinite}
+@keyframes snow{to{background-position:80px 180px}}
+.tree{position:absolute;bottom:-20px;width:150px;height:330px;background:#111718;opacity:.7;clip-path:polygon(50% 0,61% 18%,53% 18%,70% 37%,58% 37%,78% 56%,63% 56%,87% 78%,56% 78%,56% 100%,44% 100%,44% 78%,13% 78%,37% 56%,22% 56%,42% 37%,30% 37%,47% 18%,39% 18%)}
+.t1{left:-55px;height:350px}.t2{left:65px;height:225px;opacity:.38}.t3{right:-55px;height:350px}.t4{right:65px;height:225px;opacity:.38}
+.home-content{position:relative;z-index:3;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.star{color:var(--gold);font-size:58px;text-shadow:0 0 24px rgba(215,179,106,.55);line-height:1;margin-bottom:22px}
+h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacing:-2px;margin:0}
+.signature{width:100%;text-align:center;font-family:"Caveat","Segoe Print",cursive;font-size:clamp(29px,8vw,43px);color:var(--gold);transform:rotate(-5deg);margin:12px 0 0}
+.motto{font-size:clamp(18px,4vw,26px);font-style:italic;color:#c5a66f;margin:14px 0 0;text-shadow:0 1px 8px rgba(197,163,111,.18)}
+.main-buttons{width:min(430px,100%);display:flex;flex-direction:column;gap:15px;margin-top:auto;padding-top:38px;position:relative;z-index:4}
+.gold-button{width:100%;min-height:72px;border:1.5px solid var(--gold-soft);border-radius:22px;background:rgba(5,5,5,.84);color:var(--white);font-size:24px;transition:.25s ease;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.gold-button:hover{background:#1d1810;border-color:var(--gold);transform:translateY(-2px);box-shadow:0 10px 28px rgba(215,179,106,.12)}
+.gold-button:active{transform:scale(.98)}
+.gold-button.start{border-color:var(--gold);color:#efc978;box-shadow:0 0 16px rgba(183,131,55,.22),inset 0 0 12px rgba(91,60,24,.25)}
+.scroll-screen{overflow-y:auto}.top-actions{position:sticky;top:0;z-index:5;padding:18px 18px 8px;background:linear-gradient(#080808 65%,transparent)}
+.back-button{width:auto;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--gold-soft);border-radius:14px;background:rgba(5,5,5,.9);color:#dfc27f;min-height:42px;padding:0 16px;font-size:18px;animation:navBackIn .45s ease both}
+.screen-back{position:fixed;top:18px;left:18px;z-index:12}
+@keyframes navBackIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes navForwardIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+.quest-nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.quest-forward{width:auto!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:42px!important;padding:0 16px!important;border:1px solid var(--gold-soft)!important;border-radius:14px!important;background:rgba(5,5,5,.9)!important;color:#dfc27f!important;font-family:"Cormorant Garamond",Georgia,serif!important;font-size:18px!important;box-shadow:none!important;animation:navForwardIn .45s ease both}
+.quest-forward[hidden]{display:none!important}
+.creator-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
+.creator-modal.open{display:flex}
+.creator-dialog{width:min(430px,100%);padding:30px;border:1px solid var(--gold-soft);border-radius:22px;background:#0a0a09;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.65);animation:creatorIn .35s ease both}
+.creator-dialog h2{margin:0 0 24px;color:#f1dfb9;font-size:32px;letter-spacing:2px}
+.creator-actions{display:flex;flex-direction:column;gap:12px}
+.creator-actions .gold-button{min-height:58px;font-size:20px}
+.creator-actions .creator-danger{border-color:#a66f65;color:#dcb0a8}
+.creator-modal button{-webkit-tap-highlight-color:transparent}
+@keyframes creatorIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.reaction-overlay{position:fixed;inset:0;z-index:60;display:none;pointer-events:none;overflow:hidden;background:transparent}
+.reaction-overlay.active{display:block}
+.reaction-overlay::before,.reaction-overlay::after{content:"";position:absolute;inset:0;opacity:0}
+.reaction-overlay.correct-success{background:rgba(3,3,3,.94)}
+.reaction-reveal-stripe{position:absolute;z-index:5;left:-18%;top:calc(50% - 55px);width:18%;height:110px;opacity:0;background:linear-gradient(90deg,transparent,rgba(255,238,177,.35) 18%,rgba(215,179,106,.95) 50%,rgba(255,238,177,.35) 82%,transparent);filter:blur(2px);box-shadow:0 0 28px rgba(215,179,106,.55)}
+.reaction-overlay.correct-success .reaction-reveal-stripe{animation:acceptedStripe 3.05s cubic-bezier(.45,.05,.22,1) both}
+.reaction-overlay.correct-success .reaction-label{z-index:4;opacity:1;text-shadow:0 0 26px rgba(215,179,106,.58);white-space:nowrap}
+.reaction-overlay.correct-success .reaction-label .reveal-char{display:inline-block;opacity:0;clip-path:inset(0 100% 0 0);animation:revealChar .32s ease forwards;animation-delay:calc(.28s + var(--char-index)*.17s)}
+.reaction-overlay.correct-success .reaction-label .reveal-space{display:inline-block;width:.32em}
+.reaction-label{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);color:#f3dfad;font-size:clamp(25px,8vw,48px);letter-spacing:4px;text-align:center;opacity:0;text-shadow:0 0 24px rgba(215,179,106,.8)}
+.password-shake{animation:passwordShake .42s ease}
+.reaction-overlay.wrong-1::before{background:linear-gradient(90deg,transparent,rgba(190,35,35,.75),transparent);animation:redFlash .55s ease}
+.reaction-overlay.wrong-2::before{
+  opacity:1;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 18px,rgba(255,45,45,.18) 19px 21px,transparent 22px 34px),
+    linear-gradient(90deg,transparent 8%,rgba(220,25,25,.48) 18%,transparent 30%,rgba(255,55,55,.32) 56%,transparent 68%);
+  animation:redGlitchBars .58s steps(3,end) both;
 }
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    min-height: 100svh;
-    background:
-        radial-gradient(ellipse at 50% 12%, #25221b 0%, transparent 35%),
-        linear-gradient(to bottom, #050505, #101111 65%, #050606);
-    color: #eee7d9;
-    font-family: 'Cormorant Garamond', serif;
-    overflow-x: hidden;
+.reaction-overlay.wrong-2::after{
+  opacity:1;
+  background:
+    linear-gradient(transparent 0 23%,rgba(255,35,35,.32) 24% 26%,transparent 27% 61%,rgba(220,20,20,.22) 62% 64%,transparent 65%);
+  animation:redGlitchSlices .58s steps(4,end) both;
 }
-
-.page {
-    min-height: 100vh;
-    min-height: 100svh;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 8vh 22px 6vh;
-    overflow: hidden;
+.reaction-overlay.wrong-3 .reaction-label,.reaction-overlay.wrong-6 .reaction-label{opacity:1;animation:wrongLabel .9s ease both}
+.reaction-overlay.wrong-3::before{background:rgba(20,0,0,.72);animation:wrongDark .95s ease}
+.reaction-overlay.wrong-4 .reaction-particles i{background:#d84a46;box-shadow:0 0 9px #d84a46;animation:redParticle .85s ease-out forwards}
+.reaction-overlay.wrong-5::before{background:linear-gradient(0deg,transparent,rgba(195,45,45,.7),transparent);animation:redWave .85s ease}
+.reaction-overlay.wrong-6::before{background:#140404;animation:wrongDarkShort .95s ease}
+.reaction-overlay.correct-1::before{background:linear-gradient(90deg,transparent 20%,rgba(215,179,106,.85) 50%,transparent 80%);animation:goldStripe 1s ease}
+.reaction-overlay.correct-1 .reaction-label,.reaction-overlay.correct-3 .reaction-label{animation:acceptedLabel 1s ease both}
+.reaction-overlay.correct-2::before{background:radial-gradient(circle,rgba(215,179,106,.95) 0,rgba(215,179,106,.35) 18%,rgba(215,179,106,.08) 45%,transparent 70%);animation:goldPortal 1.15s ease-out}
+.reaction-overlay.correct-3::before{background:#080808;animation:correctDarken 1.2s ease}
+.reaction-overlay.correct-4 .reaction-particles i{background:#d7b36a;box-shadow:0 0 12px #d7b36a;animation:goldParticle 1.15s ease-out forwards}
+.reaction-overlay.correct-5::before{background:linear-gradient(0deg,rgba(215,179,106,.7),transparent 65%);animation:goldWave 1.15s ease}
+.reaction-overlay.correct-6::before{background:radial-gradient(circle at 50% 50%,rgba(215,179,106,.85),rgba(215,179,106,.12) 35%,transparent 70%),#080808;animation:finalReveal 1.45s ease}
+.reaction-particles{position:absolute;inset:0}
+.reaction-particles i{position:absolute;width:5px;height:5px;border-radius:50%;left:50%;top:50%;opacity:0}
+@keyframes redFlash{0%,100%{opacity:0}35%{opacity:1}}
+@keyframes redGlitch{0%,100%{opacity:0}20%,60%{opacity:.65;transform:translateX(5px)}40%{transform:translateX(-7px)}}
+@keyframes redGlitchBars{
+  0%,100%{opacity:0;transform:translateX(0) scaleY(.35)}
+  12%{opacity:.9;transform:translateX(-18px) scaleY(.8)}
+  28%{opacity:.45;transform:translateX(24px) scaleY(.55)}
+  46%{opacity:.85;transform:translateX(-9px) scaleY(1)}
+  68%{opacity:.35;transform:translateX(13px) scaleY(.7)}
+  82%{opacity:.7;transform:translateX(-5px) scaleY(.9)}
 }
-
-/* Снег */
-
-.snow {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: .5;
-    background-image:
-        radial-gradient(2px 2px at 20% 30%, white 99%, transparent),
-        radial-gradient(2px 2px at 70% 60%, white 99%, transparent),
-        radial-gradient(1px 1px at 40% 80%, white 99%, transparent),
-        radial-gradient(2px 2px at 85% 15%, white 99%, transparent);
-    background-size: 180px 180px;
-    animation: snowfall 12s linear infinite;
+@keyframes redGlitchSlices{
+  0%,100%{opacity:0;clip-path:inset(0)}
+  15%{opacity:.8;transform:translateX(16px);clip-path:inset(8% 0 68% 0)}
+  32%{opacity:.55;transform:translateX(-28px);clip-path:inset(45% 0 34% 0)}
+  55%{opacity:.9;transform:translateX(21px);clip-path:inset(20% 0 52% 0)}
+  78%{opacity:.4;transform:translateX(-11px);clip-path:inset(72% 0 8% 0)}
 }
+@keyframes wrongDark{0%,100%{opacity:0}30%,75%{opacity:1}}
+@keyframes wrongDarkShort{0%,100%{opacity:0}35%,70%{opacity:.9}}
+@keyframes wrongLabel{0%,100%{opacity:0}20%,70%{opacity:1}}
+@keyframes redWave{0%{opacity:0;transform:translateY(40%)}35%{opacity:1}100%{opacity:0;transform:translateY(-40%)}}
+@keyframes redParticle{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+@keyframes goldStripe{0%{opacity:0;transform:translateX(-110%)}35%,70%{opacity:.9}100%{opacity:0;transform:translateX(110%)}}
+@keyframes acceptedStripe{0%{left:-18%;opacity:0}8%{opacity:1}88%{opacity:1}100%{left:110%;opacity:0}}
+@keyframes revealChar{from{opacity:0;clip-path:inset(0 100% 0 0);filter:blur(3px)}to{opacity:1;clip-path:inset(0 0 0 0);filter:blur(0)}}
+@keyframes acceptedLabel{0%,100%{opacity:0}20%,75%{opacity:1}}
+@keyframes goldPortal{0%{opacity:0;transform:scale(.05)}45%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+@keyframes correctDarken{0%,100%{opacity:0}35%,75%{opacity:.72}}
+@keyframes goldParticle{0%{opacity:1;transform:translate(0,0) scale(1)}60%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
+@keyframes goldWave{0%{opacity:0;transform:translateY(70%)}45%{opacity:.85}100%{opacity:0;transform:translateY(-75%)}}
+@keyframes finalReveal{0%{opacity:0}35%{opacity:.95}100%{opacity:.15}}
+@keyframes passwordShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.reaction-overlay.correct-success.correct-1 .reaction-label,
+.reaction-overlay.correct-success.correct-3 .reaction-label,
+.reaction-overlay.correct-success .reaction-label{animation:none!important;opacity:1!important}
+.reaction-overlay.correct-success.correct-1::before{animation-duration:3.05s}
+.reaction-overlay.correct-success.correct-2::before{animation-duration:3.05s}
+.reaction-overlay.correct-success.correct-3::before{animation-duration:3.05s}
+.reaction-overlay.correct-success.correct-4 .reaction-particles i{animation-duration:3.05s}
+.reaction-overlay.correct-success.correct-5::before{animation-duration:3.05s}
+.reaction-overlay.correct-success.correct-6::before{animation-duration:3.05s}
 
-@keyframes snowfall {
-    from { background-position: 0 0; }
-    to { background-position: 80px 180px; }
+.rules-container{width:min(760px,calc(100% - 36px));margin:12px auto 70px}
+.rules-title{font-size:clamp(38px,9vw,58px);text-align:center;letter-spacing:5px;margin:18px 0 34px;color:#f1dfb9}
+.rules-grid{display:grid;gap:14px}.rule-card{display:grid;grid-template-columns:48px 1fr;gap:14px;padding:18px 20px;border:1px solid rgba(215,179,106,.18);border-radius:16px;background:rgba(255,255,255,.025);box-shadow:0 12px 30px rgba(0,0,0,.16)}
+.rule-number{color:var(--gold);font-size:28px;text-align:center}.rule-text{font-size:19px;line-height:1.32;color:#ece6da}
+.rules-end{text-align:center;color:#d7c49b;font-size:22px;margin:34px 0 0}
+
+.center-screen{display:flex;align-items:center;justify-content:center;min-height:100%;width:min(760px,calc(100% - 36px));margin:auto;text-align:center;padding:50px 0}
+.confirm-question{font-size:clamp(34px,7vw,58px);line-height:1.05;font-weight:400;margin:0 0 38px;color:#f1dfbd}
+.confirm-actions{display:flex;justify-content:center;gap:14px}.confirm-actions .gold-button{width:auto;min-width:180px;padding:0 26px;font-size:21px}
+.refusal-question{font-size:clamp(38px,9vw,68px);line-height:.95;font-weight:500;margin:0 0 38px;color:#f4e8cd;text-shadow:0 0 26px rgba(215,179,106,.14)}
+
+.quest-container{width:min(680px,calc(100% - 36px));margin:auto;padding:70px 0;text-align:center}.quest-container h2{color:var(--gold);letter-spacing:6px;font-size:32px}
+.quest-puzzle{margin:30px auto 22px;color:#ddd4c5;font-size:21px}.quest-form{display:flex;gap:10px;justify-content:center}
+.quest-form input{width:min(330px,55%);border:1px solid var(--gold-soft);border-radius:14px;background:#090909;color:var(--white);padding:15px;outline:none}
+.quest-form .gold-button{width:auto;min-width:130px;min-height:52px;font-size:19px}.quest-result{min-height:25px;color:#d7c49b;margin-top:18px}
+.quest-meta{color:#b99b61;font-size:14px;letter-spacing:3px;text-transform:uppercase}.quest-description{max-width:560px;margin:18px auto;color:#ddd4c5;font-size:20px;line-height:1.35}
+.quest-progress{color:#94836a;font-size:15px;margin:8px 0 20px}.quest-hints{text-align:left;width:min(560px,100%);margin:22px auto 0;border-top:1px solid rgba(215,179,106,.18);padding-top:16px}
+.quest-hints button{width:auto;min-height:42px;padding:0 14px;font-size:17px}.hint-text{color:#cbb98f;margin:14px 0 0}
+.quest-success-actions{margin-top:18px}.quest-success-actions .gold-button{width:auto;min-height:52px;padding:0 22px;font-size:19px}
+.final-container{width:min(760px,calc(100% - 36px));min-height:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:55px 0}
+.final-digits{display:grid;grid-template-columns:repeat(6,minmax(44px,72px));gap:10px;width:100%;justify-content:center}
+.final-digit{aspect-ratio:1;border:1px solid rgba(215,179,106,.55);border-radius:16px;background:rgba(255,255,255,.025);display:flex;align-items:center;justify-content:center;color:#f1dfb9;font-size:clamp(30px,8vw,48px);box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.final-caption{margin:28px 0 24px;color:#cbb88f;font-size:clamp(21px,5vw,30px)}
+.final-form{width:min(560px,100%);display:flex;gap:10px}.final-form input{flex:1;min-width:0;border:1px solid var(--gold-soft);border-radius:14px;background:#090909;color:var(--white);padding:15px;outline:none}
+.final-form .gold-button{width:auto!important;min-width:130px;min-height:52px;font-size:18px}
+.final-result{min-height:24px;margin-top:16px;color:#d7c49b}.final-future{min-height:34px;margin-top:8px}
+
+.transitioning{animation:screenOut .55s ease forwards}.entering{animation:screenIn .65s cubic-bezier(.22,.61,.36,1) forwards}
+.fade-up{animation:fadeUp .65s cubic-bezier(.22,.61,.36,1) both}.fade-up.d1{animation-delay:.12s}.fade-up.d2{animation-delay:.24s}.fade-up.d3{animation-delay:.36s}.fade-up.d4{animation-delay:.48s}
+@keyframes screenOut{to{opacity:0;transform:translateY(-12px);filter:blur(3px)}}
+@keyframes screenIn{from{opacity:0;transform:translateY(38px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+#home.intro-run .intro-item{opacity:0;transform:translateY(16px)}
+#home.intro-run .intro-star{animation:fadeUp .7s .95s both}#home.intro-run h1{animation:fadeUp .8s 1.15s both}
+#home.intro-run .signature{animation:fadeUp .7s 1.45s both}#home.intro-run .motto{animation:fadeUp .7s 1.75s both}
+#home.intro-run .main-buttons{animation:fadeUp .75s 2.18s both}
+#home.intro-run .forest,#home.intro-run .snow{animation:fadeUp .95s .45s both}
+.body-intro{animation:blackToSite 1s .45s both}@keyframes blackToSite{from{background:#000}to{background:radial-gradient(ellipse at 50% 12%,#25221b 0%,transparent 35%),linear-gradient(to bottom,#050505,#101111 65%,#050606)}}
+
+@media(max-width:600px){
+ .home-wrap{padding:5vh 18px 4vh}.t2,.t4{display:none}.main-buttons{max-width:360px;padding-top:24px}.gold-button{min-height:68px;font-size:22px}
+ .rules-container{width:calc(100% - 28px)}.rule-card{grid-template-columns:38px 1fr;padding:15px 14px;gap:8px}.rule-text{font-size:17px}.top-actions{padding-left:14px}
+ .confirm-actions{flex-direction:column;align-items:stretch}.confirm-actions .gold-button{width:100%;min-width:0}.quest-form{flex-direction:column;align-items:center}.quest-form input{width:100%}.quest-form .gold-button{width:100%}
+ .screen-back{top:14px;left:14px}
+ .quest-nav{padding-left:14px;padding-right:14px}.quest-forward{min-height:42px!important;padding:0 12px!important;font-size:16px!important}
+ .reaction-overlay.correct-success .reaction-label{font-size:clamp(20px,7vw,34px);letter-spacing:2px}
+ .reaction-reveal-stripe{top:calc(50% - 38px);height:76px;width:24%}
+ .final-digits{grid-template-columns:repeat(3,minmax(48px,64px));gap:8px}.final-form{flex-direction:column}.final-form .gold-button{width:100%!important}
 }
-
-/* Звезда */
-
-.star {
-    color: #e7bd72;
-    font-size: 64px;
-    text-shadow: 0 0 25px #d9a64d;
-    line-height: 1;
-    margin-bottom: 30px;
-}
-
-/* Заголовок */
-
-h1 {
-    text-align: center;
-    font-size: clamp(43px, 11vw, 76px);
-    font-weight: 400;
-    line-height: .95;
-    margin: 0;
-    letter-spacing: -2px;
-    position: relative;
-    z-index: 1;
-}
-
-.signature {
-    align-self: flex-end;
-    margin-top: 15px;
-    margin-right: 5%;
-    color: #d6aa62;
-    font-family: 'Great Vibes', cursive;
-    font-size: clamp(29px, 8vw, 43px);
-    transform: rotate(-5deg);
-}
-
-/* Кнопки */
-
-.buttons {
-    width: 100%;
-    max-width: 430px;
-    display: flex;
-    flex-direction: column;
-    gap: 17px;
-    margin-top: auto;
-    position: relative;
-    z-index: 2;
-}
-
-button {
-    width: 100%;
-    min-height: 72px;
-    border: 2px solid #cba35e;
-    border-radius: 22px;
-    background: rgba(5, 5, 5, .82);
-    color: #eee5d5;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 25px;
-    cursor: pointer;
-    transition: .25s;
-}
-
-button:active {
-    transform: scale(.97);
-}
-
-button:hover {
-    background: #211a10;
-}
-
-.start {
-    border-color: #e9b957;
-    box-shadow: 0 0 15px #b78337,
-                inset 0 0 12px #5b3c18;
-    color: #f3cb7c;
-}
-
-.symbol {
-    color: #dcb36e;
-    margin-right: 13px;
-}
-
-/* Окно информации */
-
-.panel {
-    display: none;
-    position: relative;
-    z-index: 3;
-    width: 100%;
-    max-width: 430px;
-    margin-top: 25px;
-    padding: 22px;
-    text-align: center;
-    border: 1px solid #cba35e;
-    border-radius: 18px;
-    background: #11100e;
-    font-size: 21px;
-}
-
-.panel.show {
-    display: block;
-}
-
-.close {
-    min-height: 45px;
-    font-size: 19px;
-    margin-top: 15px;
-}
-
-@media (max-height: 650px) {
-    .page { padding-top: 5vh; }
-    .star { font-size: 42px; margin-bottom: 15px; }
-    .buttons { gap: 10px; }
-    button { min-height: 58px; }
-}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0ms!important}}
 </style>
 </head>
-
 <body>
-
-<main class="page">
-
-    <div class="snow"></div>
-
-    <div class="star">✦</div>
-
-    <h1>
-        Это начало<br>
-        конца
-    </h1>
-
-    <div class="signature">by onlyrucoy</div>
-
-    <div class="buttons">
-
-        <button onclick="showPanel('drink')">
-            <span class="symbol">♙</span>
-            Что будем пить?
-        </button>
-
-        <button onclick="showPanel('rules')">
-            <span class="symbol">♧</span>
-            Правила
-        </button>
-
-        <button class="start" onclick="showPanel('start')">
-            <span class="symbol">▶</span>
-            Начать
-        </button>
-
+<main id="home" class="screen matte active" aria-hidden="false">
+  <div class="home-wrap">
+    <div class="forest" aria-hidden="true"><div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div><div class="tree t4"></div></div>
+    <div class="snow" aria-hidden="true"></div>
+    <div class="home-content">
+      <div class="star intro-item intro-star">✦</div><h1 class="intro-item">Это начало<br>конца</h1>
+      <div class="signature intro-item" id="creatorSignature" role="button" tabindex="0">by onlyrucoy</div><div class="motto intro-item">мы все тут собрались лишь что бы нахуярится</div>
     </div>
-
-    <div class="panel" id="panel">
-        <div id="panelText"></div>
-        <button class="close" onclick="closePanel()">Назад</button>
-    </div>
-
+    <div class="main-buttons intro-item"><button class="gold-button" type="button" data-go="rules">Правила</button><button class="gold-button start" type="button" data-go="confirm">Начать</button></div>
+  </div>
 </main>
 
+<section id="rules" class="screen matte scroll-screen" aria-hidden="true">
+  <div class="top-actions"><button class="back-button" type="button" data-back="home">← Назад</button></div>
+  <div class="rules-container">
+    <h2 class="rules-title fade-up">ПРАВИЛА ИГРЫ</h2>
+    <div class="rules-grid">
+      <article class="rule-card fade-up d1"><div class="rule-number">1.</div><div class="rule-text">Если вы нихуя не понимаете — это нормально. Вспомните всё-таки, кто делал этот квест.</div></article>
+      <article class="rule-card fade-up d1"><div class="rule-number">2.</div><div class="rule-text">Думай, сука. Загадки не решаются сами. Включайте голову, объединяйтесь и пытайтесь найти ответы. Хотя бы попытайтесь.</div></article>
+      <article class="rule-card fade-up d2"><div class="rule-number">3.</div><div class="rule-text">Нашли какое-то слово? Если вы решили загадку и нашли подозрительное слово, лучше уточните у создателя, является ли оно паролем. Не каждое слово — ключ к разгадке. Иногда это просто слово.</div></article>
+      <article class="rule-card fade-up d2"><div class="rule-number">4.</div><div class="rule-text">По возможности, в зюзю не убиваемся. Помните, что впереди ещё загадки, перемещения и другие сомнительные приключения. Знайте свою меру и присматривайте друг за другом.</div></article>
+      <article class="rule-card fade-up d3"><div class="rule-number">5.</div><div class="rule-text">Не стесняйтесь перед прохожими. Ищите следующую подсказку под лавками, за углами и в других неожиданных местах. Продолжайте до тех пор, пока прохожие не начнут вызывать на вас полицию. Но чужое имущество не трогайте, а в закрытые места не лезьте.</div></article>
+      <article class="rule-card fade-up d4"><div class="rule-number">6.</div><div class="rule-text">И самое главное. Вы тут не ради нахуяриться. Вы тут только потому, что мне было делать нехуй, и я создал этот сайт и сам квест.</div></article>
+    </div>
+    <p class="rules-end fade-up d4">«Удачи. Она вам понадобится. Это начало конца.»</p>
+  </div>
+</section>
+
+<section id="confirm" class="screen matte" aria-hidden="true">
+  <button class="back-button screen-back" id="confirmBack" type="button">← Назад</button>
+  <div class="center-screen"><div id="confirmContent"></div></div>
+</section>
+<section id="quest" class="screen matte scroll-screen" aria-hidden="true">
+  <div class="top-actions quest-nav">
+    <button class="back-button" id="questBack" type="button">← Назад</button>
+    <button class="quest-forward" id="questForward" type="button" hidden>ВПЕРЁД →</button>
+  </div>
+  <div class="quest-container" id="questContainer"></div>
+</section>
+
+<section id="final" class="screen matte scroll-screen" aria-hidden="true">
+  <div class="final-container">
+    <div class="final-digits" id="finalDigits"></div>
+    <div class="final-caption">Шесть слов, шесть цифр</div>
+    <div class="final-form">
+      <input id="finalAnswer" type="text" autocomplete="off">
+      <button class="gold-button" id="checkFinalAnswer" type="button">ПРОВЕРИТЬ</button>
+    </div>
+    <div class="final-result" id="finalResult" aria-live="polite"></div>
+    <div class="final-future" id="finalFuture"></div>
+  </div>
+</section>
+
+<div class="reaction-overlay" id="reactionOverlay" aria-hidden="true">
+  <div class="reaction-particles" id="reactionParticles"></div>
+  <div class="reaction-reveal-stripe"></div>
+  <div class="reaction-label" id="reactionLabel"></div>
+</div>
+
+<div class="creator-modal" id="creatorModal" role="dialog" aria-modal="true" aria-labelledby="creatorTitle" aria-hidden="true">
+  <div class="creator-dialog">
+    <h2 id="creatorTitle">РЕЖИМ СОЗДАТЕЛЯ</h2>
+    <div class="creator-actions" id="creatorActions">
+      <button class="gold-button creator-danger" id="creatorReset" type="button">СБРОСИТЬ ПРОГРЕСС</button>
+      <button class="gold-button" id="creatorCancel" type="button">ОТМЕНА</button>
+    </div>
+  </div>
+</div>
+
+<script src="quest-data.js"></script>
 <script>
-function showPanel(type) {
-    const panel = document.getElementById('panel');
-    const text = document.getElementById('panelText');
+const confirmationSteps=[
+ {question:"Вы точно хотите начать?",actions:[["ДА","positive"],["НЕТ","negative"]]},
+ {question:"Вы уверены, что хотите начать?",actions:[["ДА, БЛЯТЬ","positive"],["Я ПЕРЕДУМАЛ","negative"]]},
+ {question:"Последний шанс. Вы понимаете, на что подписываетесь?",actions:[["КАЖЕТСЯ, ДА","positive"],["НЕТ, Я ПОГОРЯЧИЛСЯ","negative"]]},
+ {question:"Ну всё. Потом не говорите, что вас не предупреждали",actions:[["НАЧИНАЙ УЖЕ, ДОЛБОЁБ","launch"]]}
+];
+let currentScreen="home",confirmationIndex=0,refusalReturnIndex=0,transitioning=false,confirmAnimating=false;
+const screens={home:document.getElementById("home"),rules:document.getElementById("rules"),confirm:document.getElementById("confirm"),quest:document.getElementById("quest"),final:document.getElementById("final")};
+function escapeHtml(value){const el=document.createElement("div");el.textContent=value;return el.innerHTML}
 
-    const content = {
-        drink: '🍷 Здесь появится информация о напитках.',
-        rules: 'Здесь будут правила нашего новогоднего квеста.',
-        start: 'Приключение начинается! Скоро здесь появится первое задание.'
-    };
-
-    text.textContent = content[type];
-    panel.classList.add('show');
+function changeScreen(toId,prepare){
+  if(transitioning)return;
+  transitioning=true;
+  const from=screens[currentScreen],to=screens[toId];
+  from.classList.add("transitioning");
+  let switched=false;
+  const finish=()=>{
+    if(switched)return;
+    switched=true;
+    clearTimeout(fallback);
+    from.classList.remove("active","transitioning");
+    from.setAttribute("aria-hidden","true");
+    if(prepare)prepare();
+    to.classList.remove("active","entering","transitioning");
+    void to.offsetWidth;
+    to.classList.add("active","entering");
+    to.setAttribute("aria-hidden","false");
+    currentScreen=toId;
+    saveAppState();
+    let entered=false;
+    const unlock=()=>{if(entered)return;entered=true;to.classList.remove("entering");transitioning=false};
+    setTimeout(unlock,750);
+    to.addEventListener("animationend",e=>{if(e.target===to)unlock()},{once:true});
+  };
+  const fallback=setTimeout(finish,650);
+  from.addEventListener("animationend",e=>{if(e.target===from)finish()},{once:true});
 }
 
-function closePanel() {
-    document.getElementById('panel').classList.remove('show');
+function renderConfirmation(index){
+  confirmationIndex=index;
+  const step=confirmationSteps[index];
+  document.getElementById("confirmContent").innerHTML=`<h2 class="confirm-question fade-up d1">${escapeHtml(step.question)}</h2><div class="confirm-actions fade-up d2">${step.actions.map(a=>`<button class="gold-button" type="button" data-confirm-action="${a[1]}">${escapeHtml(a[0])}</button>`).join("")}</div>`;
+  document.getElementById("confirmBack").style.display="";
 }
+function showRefusal(){
+  refusalReturnIndex=confirmationIndex;
+  document.getElementById("confirmContent").innerHTML=`<h2 class="refusal-question fade-up">МНЕ ПОХУЙ, ЖМИ ДА</h2><div class="confirm-actions fade-up d2"><button class="gold-button" type="button" id="refusalBack">НАЗАД</button></div>`;
+  document.getElementById("confirmBack").style.display="none";
+  saveAppState();
+}
+
+function transitionConfirmation(update){
+  if(confirmAnimating)return;
+  confirmAnimating=true;
+  const content=document.getElementById("confirmContent");
+  content.querySelectorAll("button").forEach(button=>button.disabled=true);
+  let settled=false;
+  const finish=()=>{
+    if(settled)return;
+    settled=true;
+    clearTimeout(fallback);
+    if(outAnimation)outAnimation.cancel();
+    update();
+    const entering=content.animate(
+      [{opacity:0,transform:"translateY(34px)"},{opacity:1,transform:"translateY(0)"}],
+      {duration:650,easing:"cubic-bezier(.22,.61,.36,1)",fill:"both"}
+    );
+    setTimeout(()=>{entering.cancel();confirmAnimating=false;},700);
+  };
+  const outAnimation=content.animate(
+    [{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-14px)"}],
+    {duration:650,easing:"ease",fill:"both"}
+  );
+  const fallback=setTimeout(finish,850);
+  outAnimation.finished.then(finish).catch(finish);
+}
+
+document.addEventListener("click",e=>{
+  const go=e.target.closest("[data-go]");
+  if(go&&!transitioning){
+    if(go.dataset.go==="rules")changeScreen("rules",()=>{screens.rules.scrollTop=0});
+    if(go.dataset.go==="confirm"){confirmationIndex=0;renderConfirmation(0);changeScreen("confirm",()=>renderConfirmation(0))}
+  }
+  const back=e.target.closest("[data-back]");
+  if(back&&!transitioning)changeScreen(back.dataset.back);
+  const action=e.target.closest("[data-confirm-action]");
+  if(action&&!transitioning){
+    const type=action.dataset.confirmAction;
+    if(type==="negative"){transitionConfirmation(showRefusal);return}
+    if(type==="positive"){transitionConfirmation(()=>{renderConfirmation(confirmationIndex+1);saveAppState()});return}
+    if(type==="launch"){changeScreen("quest",()=>renderQuest())}
+  }
+  if(e.target.closest("#refusalBack")&&!transitioning)transitionConfirmation(()=>{renderConfirmation(refusalReturnIndex);saveAppState()});
+  if(e.target.closest("#confirmBack")&&!transitioning){
+    if(confirmationIndex===0){changeScreen("home")}
+    else transitionConfirmation(()=>{renderConfirmation(confirmationIndex-1);saveAppState()});
+  }
+});
+
+const questData = window.QUEST_DATA;
+const questStorageKey = "cityQuestProgress";
+let revealedHintIndex = -1;
+let completedStages = [];
+let openedHints = {};
+let questCurrentIndex = loadQuestProgress();
+
+function loadQuestProgress(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(questStorageKey));
+    if(Array.isArray(saved?.completedStages)){
+      completedStages=[...new Set(saved.completedStages.map(Number).filter(Number.isInteger))];
+    }
+    if(saved?.openedHints && typeof saved.openedHints==="object")openedHints=saved.openedHints;
+    if(saved && Number.isInteger(saved.currentIndex) && saved.currentIndex >= 0 && saved.currentIndex <= questData.stages.length){
+      return saved.currentIndex;
+    }
+  }catch(e){}
+  return 0;
+}
+
+function saveQuestProgress(){
+  try{localStorage.setItem(questStorageKey,JSON.stringify({currentIndex:questCurrentIndex,completedStages,openedHints,screen:currentScreen,confirmationIndex,refusalActive:document.getElementById("confirmBack").style.display==="none"}))}catch(e){}
+}
+
+function saveAppState(){
+  saveQuestProgress();
+}
+
+function normalizeAnswer(value){
+  return String(value).trim().toLocaleLowerCase("ru").replace(/\s+/g," ");
+}
+
+function renderFinalScreen(){
+  const finalData=questData.final || {};
+  const digits=document.getElementById("finalDigits");
+  digits.innerHTML=(finalData.digits || []).map(digit=>`<div class="final-digit">${escapeHtml(String(digit))}</div>`).join("");
+  document.getElementById("finalResult").textContent="";
+  document.getElementById("finalFuture").textContent="";
+}
+
+function openFinalScreen(){
+  if(transitioning){
+    setTimeout(openFinalScreen,100);
+    return;
+  }
+  changeScreen("final",()=>renderFinalScreen());
+}
+
+document.addEventListener("click",e=>{
+  if(e.target.closest("#checkFinalAnswer"))checkFinalAnswer();
+});
+
+function checkFinalAnswer(){
+  const input=document.getElementById("finalAnswer");
+  const result=document.getElementById("finalResult");
+  const expected=normalizeAnswer(questData.final?.finalAnswer || "");
+  const actual=normalizeAnswer(input.value);
+  if(actual && actual===expected){
+    result.textContent="";
+  }else{
+    result.textContent="Ответ не принят.";
+  }
+}
+
+function renderQuest(){
+  revealedHintIndex = Number.isInteger(openedHints[questCurrentIndex]) ? openedHints[questCurrentIndex] : -1;
+  const container = document.getElementById("questContainer");
+  if(questCurrentIndex >= questData.stages.length){
+    container.innerHTML=`<h2>КВЕСТ ЗАВЕРШЁН</h2><p class="quest-description">Все тестовые этапы пройдены.</p>`;
+    updateQuestForwardButton();
+    return;
+  }
+  const stage = questData.stages[questCurrentIndex];
+  const hints = stage.hints || [];
+  container.innerHTML=`
+    <div class="quest-meta">${escapeHtml(stage.type)}</div>
+    <h2>${escapeHtml(stage.title)}</h2>
+    <div class="quest-progress">Этап ${questCurrentIndex + 1} / ${questData.stages.length}</div>
+    <p class="quest-description">${escapeHtml(stage.description)}</p>
+    <p class="quest-puzzle">${escapeHtml(stage.puzzle)}</p>
+    <div class="quest-form">
+      <input id="questPassword" type="text" autocomplete="off" placeholder="Введите пароль">
+      <button class="gold-button" type="button" id="checkQuest">Проверить</button>
+    </div>
+    <div class="quest-result" id="questResult" aria-live="polite"></div>
+    <div class="quest-hints">
+      ${hints.length ? `<button class="gold-button" type="button" id="showHint">Показать подсказку</button>` : ""}
+      <p class="hint-text" id="hintText">${revealedHintIndex >= 0 ? escapeHtml(hints[revealedHintIndex]) : ""}</p>
+    </div>`;
+  updateQuestForwardButton();
+}
+
+function updateQuestForwardButton(){
+  const forward=document.getElementById("questForward");
+  if(!forward)return;
+  const nextIndex=questCurrentIndex+1;
+  const canGoForward=Number.isInteger(nextIndex)
+    && nextIndex >= 0
+    && nextIndex < questData.stages.length
+    && completedStages.map(Number).includes(nextIndex);
+  forward.hidden=!canGoForward;
+}
+
+let passwordReactionLock=false;
+
+function runPasswordReaction(stageIndex,type,onComplete){
+  if(passwordReactionLock)return;
+  passwordReactionLock=true;
+  const overlay=document.getElementById("reactionOverlay");
+  const label=document.getElementById("reactionLabel");
+  const particles=document.getElementById("reactionParticles");
+  const number=stageIndex+1;
+  overlay.className=`reaction-overlay active ${type}-${number}${type==="correct"?" correct-success":""}`;
+  overlay.setAttribute("aria-hidden","false");
+  label.innerHTML="";
+  particles.innerHTML="";
+
+  if(type==="correct"){
+    [..."ПАРОЛЬ ПРИНЯТ"].forEach((char,index)=>{
+      const span=document.createElement("span");
+      if(char===" ") {
+        span.className="reveal-space";
+        span.innerHTML="&nbsp;";
+      } else {
+        span.className="reveal-char";
+        span.style.setProperty("--char-index",index);
+        span.textContent=char;
+      }
+      label.appendChild(span);
+    });
+  }else if(number===3||number===6){
+    label.textContent=number===3?"НЕТ. ПОПРОБУЙТЕ ЕЩЁ РАЗ":"ДОСТУП НЕ ПОЛУЧЕН";
+  }
+  if(type==="correct"&&number===4||type==="wrong"&&number===4){
+    for(let i=0;i<22;i++){
+      const particle=document.createElement("i");
+      const angle=(Math.PI*2*i)/22;
+      const distance=90+(i%5)*28;
+      particle.style.setProperty("--dx",`${Math.cos(angle)*distance}px`);
+      particle.style.setProperty("--dy",`${Math.sin(angle)*distance}px`);
+      particle.style.animationDelay=`${(i%6)*35}ms`;
+      particles.appendChild(particle);
+    }
+  }
+
+  if(type==="wrong"&&number===1){
+    const input=document.getElementById("questPassword");
+    if(input){input.classList.remove("password-shake");void input.offsetWidth;input.classList.add("password-shake")}
+  }
+
+  let finished=false;
+  const finish=()=>{
+    if(finished)return;
+    finished=true;
+    clearTimeout(fallback);
+    overlay.removeEventListener("animationend",onOverlayAnimationEnd);
+    overlay.className="reaction-overlay";
+    overlay.setAttribute("aria-hidden","true");
+    particles.innerHTML="";
+    label.innerHTML="";
+    passwordReactionLock=false;
+    if(onComplete)onComplete();
+  };
+  const durations={
+    correct:{1:4200,2:4200,3:4200,4:4200,5:4200,6:4200},
+    wrong:{1:1000,2:1150,3:1200,4:1150,5:1150,6:1450}
+  };
+  const fallback=setTimeout(finish,(durations[type]?.[number]||1000)+150);
+  const onOverlayAnimationEnd=e=>{
+    if(e.target===overlay)finish();
+  };
+  overlay.addEventListener("animationend",onOverlayAnimationEnd);
+}
+
+function checkQuestAnswer(){
+  if(passwordReactionLock)return;
+  const stage = questData.stages[questCurrentIndex];
+  const input = document.getElementById("questPassword");
+  const result = document.getElementById("questResult");
+  const normalizedInput = normalizeAnswer(input.value);
+  const answers = [stage.password,...(stage.acceptedAnswers || [])].map(normalizeAnswer);
+  if(answers.includes(normalizedInput)){
+    runPasswordReaction(questCurrentIndex,"correct",()=>{
+      if(!completedStages.includes(questCurrentIndex))completedStages.push(questCurrentIndex);
+      if(questCurrentIndex===questData.stages.length-1){
+        questCurrentIndex=questData.stages.length;
+        saveQuestProgress();
+        openFinalScreen();
+        return;
+      }
+      questCurrentIndex += 1;
+      saveQuestProgress();
+      renderQuest();
+    });
+  }else{
+    runPasswordReaction(questCurrentIndex,"wrong",()=>{
+      const message=document.getElementById("questResult");
+      if(questCurrentIndex!==2&&questCurrentIndex!==5&&message)message.textContent="Ответ не принят. Проверьте написание и пробелы по краям.";
+    });
+  }
+}
+
+document.addEventListener("click",e=>{
+  if(e.target.closest("#checkQuest"))checkQuestAnswer();
+  if(e.target.closest("#showHint")){
+    const stage=questData.stages[questCurrentIndex];
+    const hints=stage.hints || [];
+    if(!hints.length)return;
+    revealedHintIndex=Math.min(revealedHintIndex+1,hints.length-1);
+    openedHints[questCurrentIndex]=revealedHintIndex;
+    saveQuestProgress();
+    document.getElementById("hintText").textContent=hints[revealedHintIndex];
+  }
+  if(e.target.closest("#nextQuestStage"))renderQuest();
+  if(e.target.closest("#questForward")&&!transitioning){
+    const nextIndex=questCurrentIndex+1;
+    if(nextIndex < questData.stages.length && completedStages.includes(nextIndex)){
+      questCurrentIndex=nextIndex;
+      saveQuestProgress();
+      renderQuest();
+    }
+  }
+  if(e.target.closest("#questBack")&&!transitioning){
+    if(questCurrentIndex <= 0){
+      changeScreen("confirm",()=>{confirmationIndex=3;renderConfirmation(3);saveAppState()});
+    }else{
+      questCurrentIndex -= 1;
+      saveQuestProgress();
+      renderQuest();
+    }
+  }
+});
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && e.target.id==="questPassword")checkQuestAnswer();
+  if(e.key==="Enter" && e.target.id==="finalAnswer")checkFinalAnswer();
+});
+
+function introOnce(){let shown=false;try{shown=sessionStorage.getItem("introPlayed")==="1"}catch(e){}if(!shown){document.body.classList.add("body-intro");document.getElementById("home").classList.add("intro-run");try{sessionStorage.setItem("introPlayed","1")}catch(e){}}}
+introOnce();
+
+let creatorTapCount=0;
+let creatorTapTimer=0;
+const creatorSignature=document.getElementById("creatorSignature");
+const creatorModal=document.getElementById("creatorModal");
+const creatorTitle=document.getElementById("creatorTitle");
+const creatorActions=document.getElementById("creatorActions");
+
+function openCreatorModal(){
+  creatorTitle.textContent="РЕЖИМ СОЗДАТЕЛЯ";
+  creatorActions.innerHTML=`
+    <button class="gold-button creator-danger" id="creatorReset" type="button">СБРОСИТЬ ПРОГРЕСС</button>
+    <button class="gold-button" id="creatorCancel" type="button">ОТМЕНА</button>`;
+  creatorModal.classList.add("open");
+  creatorModal.setAttribute("aria-hidden","false");
+}
+
+function closeCreatorModal(){
+  creatorModal.classList.remove("open");
+  creatorModal.setAttribute("aria-hidden","true");
+}
+
+function creatorSignatureTap(){
+  if(currentScreen!=="home")return;
+  const now=Date.now();
+  if(now-creatorTapTimer>1800)creatorTapCount=0;
+  creatorTapCount+=1;
+  creatorTapTimer=now;
+  if(creatorTapCount>=5){
+    creatorTapCount=0;
+    openCreatorModal();
+  }
+}
+
+creatorSignature.addEventListener("click",creatorSignatureTap);
+creatorSignature.addEventListener("keydown",e=>{
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();creatorSignatureTap()}
+});
+
+creatorModal.addEventListener("click",e=>{
+  if(e.target===creatorModal)closeCreatorModal();
+  if(e.target.closest("#creatorCancel"))closeCreatorModal();
+  if(e.target.closest("#creatorReset")){
+    creatorTitle.textContent="ТОЧНО СБРОСИТЬ ПРОГРЕСС?";
+    creatorActions.innerHTML=`
+      <button class="gold-button creator-danger" id="creatorResetConfirm" type="button">ДА, СБРОСИТЬ</button>
+      <button class="gold-button" id="creatorResetCancel" type="button">ОТМЕНА</button>`;
+  }
+  if(e.target.closest("#creatorResetCancel"))openCreatorModal();
+  if(e.target.closest("#creatorResetConfirm"))resetQuestProgress();
+});
+
+function resetQuestProgress(){
+  try{localStorage.removeItem(questStorageKey)}catch(e){}
+  questCurrentIndex=0;
+  completedStages=[];
+  openedHints={};
+  revealedHintIndex=-1;
+  confirmationIndex=0;
+  refusalReturnIndex=0;
+  closeCreatorModal();
+  Object.values(screens).forEach(screen=>{screen.classList.remove("active","entering","transitioning");screen.setAttribute("aria-hidden","true")});
+  screens.home.classList.add("active");
+  screens.home.setAttribute("aria-hidden","false");
+  currentScreen="home";
+  renderConfirmation(0);
+  renderQuest();
+  screens.home.scrollTop=0;
+  window.scrollTo(0,0);
+}
+
+function restoreSavedScreen(){
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(questStorageKey))}catch(e){}
+  if(!saved || !["home","rules","confirm","quest","final"].includes(saved.screen)) return;
+  if(saved.screen==="home")return;
+  Object.values(screens).forEach(screen=>{screen.classList.remove("active","entering","transitioning");screen.setAttribute("aria-hidden","true")});
+  const target=screens[saved.screen];
+  target.classList.add("active");
+  target.setAttribute("aria-hidden","false");
+  currentScreen=saved.screen;
+  if(saved.screen==="confirm"){
+    if(saved.refusalActive){showRefusal()}else{
+      confirmationIndex=Number.isInteger(saved.confirmationIndex)?Math.max(0,Math.min(saved.confirmationIndex,confirmationSteps.length-1)):0;
+      renderConfirmation(confirmationIndex);
+    }
+  }
+  if(saved.screen==="quest"){
+    renderQuest();
+  }
+  if(saved.screen==="final"){
+    questCurrentIndex=questData.stages.length;
+    renderFinalScreen();
+  }
+  if(saved.screen==="rules")screens.rules.scrollTop=0;
+}
+restoreSavedScreen();
 </script>
-
 </body>
 </html>
