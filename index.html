@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Это начало конца</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Great+Vibes&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    background:
+        radial-gradient(ellipse at 50% 12%, #25221b 0%, transparent 35%),
+        linear-gradient(to bottom, #050505, #101111 65%, #050606);
+    color: #eee7d9;
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+}
+
+.page {
+    min-height: 100vh;
+    min-height: 100svh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8vh 22px 6vh;
+    overflow: hidden;
+}
+
+/* Снег */
+
+.snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .5;
+    background-image:
+        radial-gradient(2px 2px at 20% 30%, white 99%, transparent),
+        radial-gradient(2px 2px at 70% 60%, white 99%, transparent),
+        radial-gradient(1px 1px at 40% 80%, white 99%, transparent),
+        radial-gradient(2px 2px at 85% 15%, white 99%, transparent);
+    background-size: 180px 180px;
+    animation: snowfall 12s linear infinite;
+}
+
+@keyframes snowfall {
+    from { background-position: 0 0; }
+    to { background-position: 80px 180px; }
+}
+
+/* Звезда */
+
+.star {
+    color: #e7bd72;
+    font-size: 64px;
+    text-shadow: 0 0 25px #d9a64d;
+    line-height: 1;
+    margin-bottom: 30px;
+}
+
+/* Заголовок */
+
+h1 {
+    text-align: center;
+    font-size: clamp(43px, 11vw, 76px);
+    font-weight: 400;
+    line-height: .95;
+    margin: 0;
+    letter-spacing: -2px;
+    position: relative;
+    z-index: 1;
+}
+
+.signature {
+    align-self: flex-end;
+    margin-top: 15px;
+    margin-right: 5%;
+    color: #d6aa62;
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(29px, 8vw, 43px);
+    transform: rotate(-5deg);
+}
+
+/* Кнопки */
+
+.buttons {
+    width: 100%;
+    max-width: 430px;
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    margin-top: auto;
+    position: relative;
+    z-index: 2;
+}
+
+button {
+    width: 100%;
+    min-height: 72px;
+    border: 2px solid #cba35e;
+    border-radius: 22px;
+    background: rgba(5, 5, 5, .82);
+    color: #eee5d5;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 25px;
+    cursor: pointer;
+    transition: .25s;
+}
+
+button:active {
+    transform: scale(.97);
+}
+
+button:hover {
+    background: #211a10;
+}
+
+.start {
+    border-color: #e9b957;
+    box-shadow: 0 0 15px #b78337,
+                inset 0 0 12px #5b3c18;
+    color: #f3cb7c;
+}
+
+.symbol {
+    color: #dcb36e;
+    margin-right: 13px;
+}
+
+/* Окно информации */
+
+.panel {
+    display: none;
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 430px;
+    margin-top: 25px;
+    padding: 22px;
+    text-align: center;
+    border: 1px solid #cba35e;
+    border-radius: 18px;
+    background: #11100e;
+    font-size: 21px;
+}
+
+.panel.show {
+    display: block;
+}
+
+.close {
+    min-height: 45px;
+    font-size: 19px;
+    margin-top: 15px;
+}
+
+@media (max-height: 650px) {
+    .page { padding-top: 5vh; }
+    .star { font-size: 42px; margin-bottom: 15px; }
+    .buttons { gap: 10px; }
+    button { min-height: 58px; }
+}
+</style>
+</head>
+
+<body>
+
+<main class="page">
+
+    <div class="snow"></div>
+
+    <div class="star">✦</div>
+
+    <h1>
+        Это начало<br>
+        конца
+    </h1>
+
+    <div class="signature">by onlyrucoy</div>
+
+    <div class="buttons">
+
+        <button onclick="showPanel('drink')">
+            <span class="symbol">♙</span>
+            Что будем пить?
+        </button>
+
+        <button onclick="showPanel('rules')">
+            <span class="symbol">♧</span>
+            Правила
+        </button>
+
+        <button class="start" onclick="showPanel('start')">
+            <span class="symbol">▶</span>
+            Начать
+        </button>
+
+    </div>
+
+    <div class="panel" id="panel">
+        <div id="panelText"></div>
+        <button class="close" onclick="closePanel()">Назад</button>
+    </div>
+
+</main>
+
+<script>
+function showPanel(type) {
+    const panel = document.getElementById('panel');
+    const text = document.getElementById('panelText');
+
+    const content = {
+        drink: '🍷 Здесь появится информация о напитках.',
+        rules: 'Здесь будут правила нашего новогоднего квеста.',
+        start: 'Приключение начинается! Скоро здесь появится первое задание.'
+    };
+
+    text.textContent = content[type];
+    panel.classList.add('show');
+}
+
+function closePanel() {
+    document.getElementById('panel').classList.remove('show');
+}
+</script>
+
+</body>
+</html>
