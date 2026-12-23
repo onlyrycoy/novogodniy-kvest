@@ -49,6 +49,15 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 .creator-actions .creator-danger{border-color:#a66f65;color:#dcb0a8}
 .creator-modal button{-webkit-tap-highlight-color:transparent}
 @keyframes creatorIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.creator-password-modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82);backdrop-filter:blur(6px)}
+.creator-password-modal.open{display:flex}
+.creator-password-dialog{width:min(430px,100%);padding:30px;border:1px solid var(--gold-soft);border-radius:22px;background:#0a0a09;box-shadow:0 24px 70px rgba(0,0,0,.65);animation:creatorIn .35s ease both}
+.creator-password-dialog h2{margin:0 0 22px;color:#f1dfb9;font-size:30px;letter-spacing:3px;text-align:center}
+.creator-password-dialog input{width:100%;border:1px solid var(--gold-soft);border-radius:12px;background:#090909;color:#f2eee5;padding:14px 15px;font-size:20px;outline:none}
+.creator-password-actions{display:flex;gap:12px;margin-top:18px}
+.creator-password-actions .gold-button{min-height:52px;font-size:18px}
+.creator-password-status{min-height:22px;margin:12px 0 0;color:#dcb0a8;text-align:center;font-size:16px}
+@media(max-width:700px){.creator-password-modal{padding:14px}.creator-password-dialog{padding:24px 18px}.creator-password-actions{flex-direction:column}.creator-password-dialog h2{font-size:25px}}
 .creator-modal.creator-panel-open{align-items:stretch}
 .creator-modal.creator-panel-open .creator-actions{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 .creator-modal.creator-panel-open .creator-dialog{width:min(980px,100%);height:min(860px,calc(100dvh - 40px));max-height:calc(100dvh - 40px);margin:auto;padding:0;display:flex;flex-direction:column;text-align:left;overflow:hidden}
@@ -329,6 +338,18 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
     <div class="final-word">ПОСЛЕДНИЙ КОД ПРИНЯТ</div>
   </div>
 
+  <div class="creator-password-modal" id="creatorPasswordModal" role="dialog" aria-modal="true" aria-labelledby="creatorPasswordTitle" aria-hidden="true">
+    <form class="creator-password-dialog" id="creatorPasswordForm">
+      <h2 id="creatorPasswordTitle">ДОСТУП СОЗДАТЕЛЯ</h2>
+      <input id="creatorPasswordInput" type="password" autocomplete="current-password" aria-label="Пароль доступа создателя">
+      <div class="creator-password-status" id="creatorPasswordStatus" aria-live="polite"></div>
+      <div class="creator-password-actions">
+        <button class="gold-button" id="creatorPasswordSubmit" type="submit">ВОЙТИ</button>
+        <button class="gold-button" id="creatorPasswordCancel" type="button">ОТМЕНА</button>
+      </div>
+    </form>
+  </div>
+
 <div class="creator-modal" id="creatorModal" role="dialog" aria-modal="true" aria-labelledby="creatorTitle" aria-hidden="true">
   <div class="creator-dialog">
     <h2 id="creatorTitle">РЕЖИМ СОЗДАТЕЛЯ</h2>
@@ -342,6 +363,7 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="quest-data.js"></script>
+<script src="creator-config.js"></script>
 <script>
 const confirmationSteps=[
  {question:"Вы точно хотите начать?",actions:[["ДА","positive"],["НЕТ","negative"]]},
@@ -976,9 +998,46 @@ function creatorSignatureTap(){
   creatorTapTimer=now;
   if(creatorTapCount>=5){
     creatorTapCount=0;
-    openCreatorModal();
+    openCreatorPasswordModal();
   }
 }
+
+const creatorPasswordModal=document.getElementById("creatorPasswordModal");
+const creatorPasswordForm=document.getElementById("creatorPasswordForm");
+const creatorPasswordInput=document.getElementById("creatorPasswordInput");
+const creatorPasswordStatus=document.getElementById("creatorPasswordStatus");
+
+function openCreatorPasswordModal(){
+  creatorPasswordStatus.textContent="";
+  creatorPasswordInput.value="";
+  creatorPasswordModal.classList.add("open");
+  creatorPasswordModal.setAttribute("aria-hidden","false");
+  setTimeout(()=>creatorPasswordInput.focus(),0);
+}
+
+function closeCreatorPasswordModal(){
+  creatorPasswordModal.classList.remove("open");
+  creatorPasswordModal.setAttribute("aria-hidden","true");
+  creatorPasswordStatus.textContent="";
+  creatorPasswordInput.value="";
+}
+
+creatorPasswordForm.addEventListener("submit",e=>{
+  e.preventDefault();
+  const configuredPassword=window.CREATOR_CONFIG?.password;
+  if(typeof configuredPassword!=="string"||!configuredPassword.trim()||configuredPassword==="CHANGE_ME"){
+    creatorPasswordStatus.textContent="ДОСТУП НЕ НАСТРОЕН";
+    return;
+  }
+  if(creatorPasswordInput.value!==configuredPassword){
+    creatorPasswordStatus.textContent="НЕВЕРНЫЙ ПАРОЛЬ";
+    return;
+  }
+  closeCreatorPasswordModal();
+  openCreatorModal();
+});
+
+document.getElementById("creatorPasswordCancel").addEventListener("click",closeCreatorPasswordModal);
 
 creatorSignature.addEventListener("click",creatorSignatureTap);
 creatorSignature.addEventListener("keydown",e=>{
