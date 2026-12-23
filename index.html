@@ -49,6 +49,45 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 .creator-actions .creator-danger{border-color:#a66f65;color:#dcb0a8}
 .creator-modal button{-webkit-tap-highlight-color:transparent}
 @keyframes creatorIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.creator-modal.creator-panel-open{align-items:stretch}
+.creator-modal.creator-panel-open .creator-actions{display:block}
+.creator-modal.creator-panel-open .creator-dialog{width:min(980px,100%);height:min(860px,calc(100dvh - 40px));margin:auto;padding:0;display:flex;flex-direction:column;text-align:left;overflow:hidden}
+.creator-modal.creator-panel-open #creatorTitle{display:none}
+.creator-modal.creator-panel-open .creator-dialog h2{margin:0}
+.creator-panel-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid rgba(215,179,106,.22)}
+.creator-panel-header h2{font-size:26px;letter-spacing:3px}
+.creator-panel-close{min-height:42px!important;width:auto!important;padding:0 16px!important;font-size:17px!important}
+.creator-panel-body{min-height:0;overflow:auto;padding:18px 24px 24px}
+.creator-stage-nav{display:grid;grid-template-columns:repeat(7,minmax(80px,1fr));gap:8px;margin-bottom:18px}
+.creator-stage-nav button{min-height:48px!important;border:1px solid var(--gold-soft)!important;border-radius:12px!important;background:#090909!important;color:#f2eee5!important;font-size:17px!important;box-shadow:none!important}
+.creator-stage-nav button.active{border-color:var(--gold)!important;color:#efc978!important;background:#1d1810!important}
+.creator-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.creator-field{display:flex;flex-direction:column;gap:7px}
+.creator-field.full{grid-column:1/-1}
+.creator-field label{color:#d7c49b;font-size:16px}
+.creator-field input,.creator-field textarea,.creator-field select{width:100%;border:1px solid var(--gold-soft);border-radius:12px;background:#090909;color:#f2eee5;padding:13px 14px;font-size:18px;outline:none}
+.creator-field textarea{min-height:92px;resize:vertical}
+.creator-field input[type="checkbox"]{width:22px;height:22px;accent-color:#d7b36a}
+.creator-active-row{display:flex;align-items:center;gap:10px;min-height:48px}
+.creator-status{min-height:24px;color:#d7c49b;font-size:16px;margin:14px 0}
+.creator-status.error{color:#dcb0a8}
+.creator-status.success{color:#efc978}
+.creator-footer{display:flex;justify-content:flex-end;gap:10px;border-top:1px solid rgba(215,179,106,.18);padding-top:16px;margin-top:18px}
+.creator-footer .gold-button{width:auto!important;min-height:52px!important;padding:0 22px!important;font-size:18px!important}
+.creator-footer .creator-danger{border-color:#a66f65!important;color:#dcb0a8!important}
+.creator-reset-confirm{max-width:430px;margin:0 auto;text-align:center}
+@media(max-width:700px){
+ .creator-modal.creator-panel-open{padding:0}
+ .creator-modal.creator-panel-open .creator-dialog{width:100%;height:100dvh;border-radius:0}
+ .creator-panel-header{padding:14px 16px}
+ .creator-panel-header h2{font-size:21px}
+ .creator-panel-body{padding:14px 16px 22px}
+ .creator-stage-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .creator-fields{grid-template-columns:1fr}
+ .creator-field.full{grid-column:auto}
+ .creator-footer{position:sticky;bottom:-22px;background:#0a0a09;padding:12px 0 22px;flex-wrap:wrap}
+ .creator-footer .gold-button{flex:1 1 150px}
+}
 
 .reaction-overlay{position:fixed;inset:0;z-index:60;display:none;pointer-events:none;overflow:hidden;background:transparent}
 .reaction-overlay.active{display:block}
@@ -444,6 +483,7 @@ function parseDigitsValue(value){
 
 function mapRemoteStage(row){
   return {
+    stage_number:Number(row.stage_number),
     title:row.title || `Этап ${String(row.stage_number).padStart(2,"0")}`,
     description:row.intro_text || "",
     type:row.stage_type || "",
@@ -492,16 +532,24 @@ async function loadSupabaseQuestData(){
 
 async function saveSupabaseStage(stageNumber,payload){
   if(!supabaseClient)throw new Error("Supabase не настроен.");
-  const {error}=await supabaseClient.from("quest_stages").update(payload).eq("stage_number",stageNumber);
+  const savePayload={...payload,updated_at:new Date().toISOString()};
+  const {data,error}=await supabaseClient.from("quest_stages").update(savePayload).eq("stage_number",stageNumber).select("stage_number");
   if(error)throw error;
-  return true;
+  if(!Array.isArray(data)||!data.some(row=>Number(row.stage_number)===Number(stageNumber))){
+    throw new Error(`Этап ${stageNumber} не найден или не был обновлён.`);
+  }
+  return {success:true,stageNumber:Number(stageNumber)};
 }
 
 async function saveSupabaseConfig(payload){
   if(!supabaseClient)throw new Error("Supabase не настроен.");
-  const {error}=await supabaseClient.from("quest_config").update(payload).eq("id",1);
+  const savePayload={...payload,updated_at:new Date().toISOString()};
+  const {data,error}=await supabaseClient.from("quest_config").update(savePayload).eq("id",1).select("id");
   if(error)throw error;
-  return true;
+  if(!Array.isArray(data)||!data.some(row=>Number(row.id)===1)){
+    throw new Error("Настройка финала с id = 1 не найдена или не была обновлена.");
+  }
+  return {success:true,id:1};
 }
 
 window.saveSupabaseStage=saveSupabaseStage;
@@ -733,19 +781,191 @@ const creatorSignature=document.getElementById("creatorSignature");
 const creatorModal=document.getElementById("creatorModal");
 const creatorTitle=document.getElementById("creatorTitle");
 const creatorActions=document.getElementById("creatorActions");
+let creatorEditingTarget="stage-1";
+let creatorRemoteStages=[];
+let creatorRemoteConfig=null;
+
+async function loadCreatorData(){
+  if(!supabaseClient)throw new Error("Supabase не настроен.");
+  const stagesResult=await supabaseClient
+    .from("quest_stages")
+    .select("stage_number,stage_type,title,intro_text,riddle_text,hint1,hint2,success_text,is_active,updated_at,extra_text,password,accepted_answers")
+    .order("stage_number",{ascending:true});
+  if(stagesResult.error)throw stagesResult.error;
+  creatorRemoteStages=(stagesResult.data || []).slice().sort((a,b)=>a.stage_number-b.stage_number);
+
+  const configResult=await supabaseClient
+    .from("quest_config")
+    .select("id,final_digits,final_answer,accepted_answers,updated_at")
+    .eq("id",1)
+    .maybeSingle();
+  if(configResult.error)throw configResult.error;
+  creatorRemoteConfig=configResult.data || {id:1,final_digits:[],final_answer:"",accepted_answers:[]};
+}
+
+function creatorArrayText(value){
+  return parseArrayValue(value).join("\n");
+}
+
+function creatorTextArray(value){
+  return String(value || "").split(/\n|;/).map(item=>item.trim()).filter(Boolean);
+}
+
+function creatorDigits(value){
+  return parseDigitsValue(value).slice(0,6).map(String);
+}
 
 function openCreatorModal(){
-  creatorTitle.textContent="РЕЖИМ СОЗДАТЕЛЯ";
-  creatorActions.innerHTML=`
-    <button class="gold-button creator-danger" id="creatorReset" type="button">СБРОСИТЬ ПРОГРЕСС</button>
-    <button class="gold-button" id="creatorCancel" type="button">ОТМЕНА</button>`;
-  creatorModal.classList.add("open");
+  creatorModal.classList.add("open","creator-panel-open");
   creatorModal.setAttribute("aria-hidden","false");
+  creatorActions.innerHTML=`
+    <div class="creator-panel-header">
+      <h2>ПАНЕЛЬ СОЗДАТЕЛЯ</h2>
+      <button class="gold-button creator-panel-close" id="creatorPanelClose" type="button">ЗАКРЫТЬ</button>
+    </div>
+    <div class="creator-panel-body">
+      <div class="creator-status">Загрузка настроек…</div>
+    </div>`;
+  loadCreatorData().then(()=>{
+    renderCreatorPanel();
+  }).catch(error=>{
+    const body=creatorActions.querySelector(".creator-panel-body");
+    if(body)body.innerHTML=`<div class="creator-status error">${escapeHtml(error.message || "Не удалось загрузить данные.")}</div>`;
+  });
 }
 
 function closeCreatorModal(){
-  creatorModal.classList.remove("open");
+  creatorModal.classList.remove("open","creator-panel-open");
   creatorModal.setAttribute("aria-hidden","true");
+}
+
+function creatorStageByNumber(number){
+  return creatorRemoteStages.find(stage=>Number(stage.stage_number)===Number(number));
+}
+
+function renderCreatorPanel(){
+  const body=creatorActions.querySelector(".creator-panel-body");
+  if(!body)return;
+  const stageButtons=[];
+  for(let number=1;number<=6;number++){
+    stageButtons.push(`<button type="button" data-creator-target="stage-${number}" class="${creatorEditingTarget===`stage-${number}`?"active":""}">ЭТАП ${number}</button>`);
+  }
+  stageButtons.push(`<button type="button" data-creator-target="final" class="${creatorEditingTarget==="final"?"active":""}">ФИНАЛ</button>`);
+  body.innerHTML=`
+    <nav class="creator-stage-nav" aria-label="Разделы панели">${stageButtons.join("")}</nav>
+    <div id="creatorEditor"></div>
+    <div id="creatorStatus" class="creator-status" aria-live="polite"></div>
+    <div class="creator-footer">
+      <button class="gold-button creator-danger" id="creatorReset" type="button">СБРОСИТЬ ПРОГРЕСС</button>
+      <button class="gold-button" id="creatorSave" type="button">СОХРАНИТЬ</button>
+    </div>`;
+  renderCreatorEditor();
+}
+
+function renderCreatorEditor(){
+  const editor=document.getElementById("creatorEditor");
+  if(!editor)return;
+  if(creatorEditingTarget==="final"){
+    const digits=creatorDigits(creatorRemoteConfig?.final_digits);
+    const answer=creatorRemoteConfig?.final_answer || "";
+    const accepted=creatorArrayText(creatorRemoteConfig?.accepted_answers);
+    editor.innerHTML=`
+      <div class="creator-fields">
+        ${digits.map((digit,index)=>`
+          <div class="creator-field">
+            <label for="finalDigit${index+1}">Цифра ${index+1}</label>
+            <input id="finalDigit${index+1}" data-final-digit="${index}" inputmode="numeric" maxlength="1" value="${escapeHtml(digit)}">
+          </div>`).join("")}
+        <div class="creator-field full">
+          <label for="finalAnswer">Финальный ответ</label>
+          <textarea id="finalAnswer">${escapeHtml(answer)}</textarea>
+        </div>
+        <div class="creator-field full">
+          <label for="finalAccepted">Дополнительные допустимые ответы</label>
+          <textarea id="finalAccepted" placeholder="Один вариант на строку">${escapeHtml(accepted)}</textarea>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const number=Number(creatorEditingTarget.replace("stage-",""));
+  const stage=creatorStageByNumber(number);
+  if(!stage){
+    editor.innerHTML=`<div class="creator-status error">Этап ${number} не найден в Supabase.</div>`;
+    return;
+  }
+  editor.innerHTML=`
+    <div class="creator-fields">
+      <div class="creator-field"><label for="stageTitle">Название</label><input id="stageTitle" value="${escapeHtml(stage.title || "")}"></div>
+      <div class="creator-field"><label for="stageType">Тип задания</label><input id="stageType" value="${escapeHtml(stage.stage_type || "")}"></div>
+      <div class="creator-field full"><label for="stageIntro">Описание / вступление</label><textarea id="stageIntro">${escapeHtml(stage.intro_text || "")}</textarea></div>
+      <div class="creator-field full"><label for="stageRiddle">Текст загадки</label><textarea id="stageRiddle">${escapeHtml(stage.riddle_text || "")}</textarea></div>
+      <div class="creator-field full"><label for="stageExtra">Дополнительный текст</label><textarea id="stageExtra">${escapeHtml(stage.extra_text || "")}</textarea></div>
+      <div class="creator-field"><label for="stageHint1">Подсказка 1</label><textarea id="stageHint1">${escapeHtml(stage.hint1 || "")}</textarea></div>
+      <div class="creator-field"><label for="stageHint2">Подсказка 2</label><textarea id="stageHint2">${escapeHtml(stage.hint2 || "")}</textarea></div>
+      <div class="creator-field"><label for="stagePassword">Новый пароль</label><input id="stagePassword" type="text" autocomplete="off" placeholder="Пусто — не менять"></div>
+      <div class="creator-field"><label for="stageAccepted">Дополнительные допустимые ответы</label><textarea id="stageAccepted" placeholder="Один вариант на строку">${escapeHtml(creatorArrayText(stage.accepted_answers))}</textarea></div>
+      <div class="creator-field full"><label for="stageSuccess">Сообщение после правильного ответа</label><textarea id="stageSuccess">${escapeHtml(stage.success_text || "")}</textarea></div>
+    </div>`;
+}
+
+function setCreatorStatus(message,type=""){
+  const status=document.getElementById("creatorStatus");
+  if(!status)return;
+  status.textContent=message;
+  status.className=`creator-status ${type}`.trim();
+}
+
+async function saveCreatorStage(number){
+  const stage=creatorStageByNumber(number);
+  if(!stage)return;
+  const password=document.getElementById("stagePassword")?.value || "";
+  const payload={
+    stage_type:document.getElementById("stageType").value,
+    title:document.getElementById("stageTitle").value,
+    intro_text:document.getElementById("stageIntro").value,
+    riddle_text:document.getElementById("stageRiddle").value,
+    extra_text:document.getElementById("stageExtra").value,
+    hint1:document.getElementById("stageHint1").value,
+    hint2:document.getElementById("stageHint2").value,
+    success_text:document.getElementById("stageSuccess").value,
+    is_active:true,
+    accepted_answers:creatorTextArray(document.getElementById("stageAccepted").value)
+  };
+  if(password.trim())payload.password=password;
+  await window.saveSupabaseStage(number,payload);
+  Object.assign(stage,payload);
+  if(password.trim())stage.password=password;
+  const stageIndex=questData.stages.findIndex(item=>Number(item.stage_number)===number);
+  if(stageIndex>=0){
+    const memoryPayload={...stage};
+    questData.stages[stageIndex]=mapRemoteStage(memoryPayload);
+  }
+  window.QUEST_DATA=questData;
+  setCreatorStatus("Изменения этапа сохранены.","success");
+}
+
+async function saveCreatorFinal(){
+  const digits=[];
+  for(let index=0;index<6;index++){
+    const value=document.querySelector(`[data-final-digit="${index}"]`)?.value.trim() || "";
+    if(!/^\d$/.test(value))throw new Error("Введите по одной цифре в каждое из шести полей.");
+    digits.push(Number(value));
+  }
+  const payload={
+    final_digits:digits,
+    final_answer:document.getElementById("finalAnswer").value,
+    accepted_answers:creatorTextArray(document.getElementById("finalAccepted").value)
+  };
+  await window.saveSupabaseConfig(payload);
+  creatorRemoteConfig=Object.assign({},creatorRemoteConfig,payload);
+  questData.final={
+    digits:parseDigitsValue(payload.final_digits),
+    finalAnswer:payload.final_answer,
+    acceptedAnswers:Array.isArray(payload.accepted_answers)?payload.accepted_answers:[]
+  };
+  window.QUEST_DATA=questData;
+  setCreatorStatus("Настройки финала сохранены.","success");
 }
 
 function creatorSignatureTap(){
@@ -767,12 +987,36 @@ creatorSignature.addEventListener("keydown",e=>{
 
 creatorModal.addEventListener("click",e=>{
   if(e.target===creatorModal)closeCreatorModal();
-  if(e.target.closest("#creatorCancel"))closeCreatorModal();
+  if(e.target.closest("#creatorPanelClose")||e.target.closest("#creatorCancel"))closeCreatorModal();
+  const targetButton=e.target.closest("[data-creator-target]");
+  if(targetButton){
+   creatorEditingTarget=targetButton.dataset.creatorTarget;
+   creatorModal.querySelectorAll("[data-creator-target]").forEach(button=>button.classList.toggle("active",button===targetButton));
+   renderCreatorEditor();
+   setCreatorStatus("");
+  }
+  if(e.target.closest("#creatorSave")){
+   const button=e.target.closest("#creatorSave");
+   button.disabled=true;
+   setCreatorStatus("Сохранение…","");
+   const savePromise=creatorEditingTarget==="final"
+     ? saveCreatorFinal()
+     : saveCreatorStage(Number(creatorEditingTarget.replace("stage-","")));
+   savePromise.catch(error=>{
+     setCreatorStatus(error.message || "Не удалось сохранить изменения.","error");
+   }).finally(()=>{
+     button.disabled=false;
+    });
+  }
   if(e.target.closest("#creatorReset")){
-    creatorTitle.textContent="ТОЧНО СБРОСИТЬ ПРОГРЕСС?";
     creatorActions.innerHTML=`
-      <button class="gold-button creator-danger" id="creatorResetConfirm" type="button">ДА, СБРОСИТЬ</button>
-      <button class="gold-button" id="creatorResetCancel" type="button">ОТМЕНА</button>`;
+     <div class="creator-reset-confirm">
+       <h2>ТОЧНО СБРОСИТЬ ПРОГРЕСС?</h2>
+       <div class="creator-actions">
+         <button class="gold-button creator-danger" id="creatorResetConfirm" type="button">ДА, СБРОСИТЬ</button>
+         <button class="gold-button" id="creatorResetCancel" type="button">ОТМЕНА</button>
+       </div>
+     </div>`;
   }
   if(e.target.closest("#creatorResetCancel"))openCreatorModal();
   if(e.target.closest("#creatorResetConfirm"))resetQuestProgress();
