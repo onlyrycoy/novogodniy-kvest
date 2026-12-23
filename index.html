@@ -13,13 +13,20 @@
 html,body{margin:0;min-height:100%;background:#000;color:var(--white)}
 body{font-family:"Cormorant Garamond",Georgia,serif;overflow-x:hidden}
 button,input{font:inherit}button{cursor:pointer}
-.screen{position:fixed;inset:0;display:none;overflow:hidden;background:var(--black)}
+.screen{position:fixed;inset:0;z-index:1;display:none;overflow:hidden;background:transparent}
 .screen.active{display:block}
-.matte{background:radial-gradient(ellipse at 50% 18%,rgba(181,145,78,.12),transparent 38%),radial-gradient(ellipse at 18% 82%,rgba(120,96,58,.07),transparent 38%),#080808}
+.matte{background:transparent}
+.screen:not(#home)::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(2,5,10,.28)}
+.screen:not(#home) .top-actions,.screen:not(#home) .rules-container,.screen:not(#home) .center-screen,.screen:not(#home) .quest-container,.screen:not(#home) .final-container,.screen:not(#home) .ending-container{z-index:1}
+.screen:not(#home) .rules-container,.screen:not(#home) .center-screen,.screen:not(#home) .quest-container,.screen:not(#home) .final-container,.screen:not(#home) .ending-container{position:relative}
+
+#winterBackground{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 18%,rgba(181,145,78,.12),transparent 38%),radial-gradient(ellipse at 18% 82%,rgba(120,96,58,.07),transparent 38%),linear-gradient(180deg,#07101a 0%,#11161b 68%,#090a0b 100%)}
+#winterBackground::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 24%,transparent 76%,rgba(0,0,0,.18))}
+#winterBackground .forest{z-index:1}
+#winterSnow{position:fixed;inset:0;z-index:8;width:100%;height:100%;pointer-events:none}
 
 #home{overflow-y:auto}.home-wrap{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:7vh 22px 5vh;position:relative}
-.forest,.snow{position:absolute;inset:0;pointer-events:none}.forest{z-index:0}.snow{z-index:1;opacity:.5;background-image:radial-gradient(2px 2px at 20% 30%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff 99%,transparent),radial-gradient(1px 1px at 40% 80%,#fff 99%,transparent);background-size:180px 180px;animation:snow 12s linear infinite}
-@keyframes snow{to{background-position:80px 180px}}
+.forest{position:absolute;inset:0;pointer-events:none}
 .tree{position:absolute;bottom:-20px;width:150px;height:330px;background:#111718;opacity:.7;clip-path:polygon(50% 0,61% 18%,53% 18%,70% 37%,58% 37%,78% 56%,63% 56%,87% 78%,56% 78%,56% 100%,44% 100%,44% 78%,13% 78%,37% 56%,22% 56%,42% 37%,30% 37%,47% 18%,39% 18%)}
 .t1{left:-55px;height:350px}.t2{left:65px;height:225px;opacity:.38}.t3{right:-55px;height:350px}.t4{right:65px;height:225px;opacity:.38}
 .home-content{position:relative;z-index:3;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -292,7 +299,6 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 #home.intro-run .intro-star{animation:fadeUp .48s .18s both}#home.intro-run h1{animation:fadeUp .52s .32s both}
 #home.intro-run .signature{animation:fadeUp .48s .46s both}#home.intro-run .motto{animation:fadeUp .48s .58s both}
 #home.intro-run .main-buttons{animation:fadeUp .52s .72s both}
-#home.intro-run .forest,#home.intro-run .snow{animation:fadeUp .65s .08s both}
 .body-intro{animation:blackToSite 1s .45s both}@keyframes blackToSite{from{background:#000}to{background:radial-gradient(ellipse at 50% 12%,#25221b 0%,transparent 35%),linear-gradient(to bottom,#050505,#101111 65%,#050606)}}
 
 @media(max-width:600px){
@@ -309,10 +315,14 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 </style>
 </head>
 <body>
+<div id="winterBackground" aria-hidden="true">
+  <div class="forest">
+    <div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div><div class="tree t4"></div>
+  </div>
+</div>
+<canvas id="winterSnow" aria-hidden="true"></canvas>
 <main id="home" class="screen matte active" aria-hidden="false">
   <div class="home-wrap">
-    <div class="forest" aria-hidden="true"><div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div><div class="tree t4"></div></div>
-    <div class="snow" aria-hidden="true"></div>
     <div class="home-content">
       <div class="star intro-item intro-star">✦</div><h1 class="intro-item">Это начало<br>конца</h1>
       <div class="signature intro-item" id="creatorSignature" role="button" tabindex="0">by onlyrucoy</div><div class="motto intro-item">мы все тут собрались лишь что бы нахуярится</div>
@@ -1445,6 +1455,103 @@ function restoreSavedScreen(){
   if(saved.screen==="rules")screens.rules.scrollTop=0;
 }
 questDataReady.then(()=>restoreSavedScreen());
+</script>
+<script>
+(() => {
+  const canvas = document.getElementById("winterSnow");
+  if (!canvas) return;
+  const context = canvas.getContext("2d");
+  if (!context) return;
+
+  let width = 0;
+  let height = 0;
+  let pixelsPerUnit = 1;
+  let flakes = [];
+  let animationFrame = 0;
+  let previousTime = performance.now();
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function desiredFlakeCount() {
+    const areaCount = Math.round((width * height) / 26000);
+    const mobileLimit = width < 700 ? 34 : 58;
+    return Math.max(24, Math.min(mobileLimit, areaCount));
+  }
+
+  function createFlake(initial = false) {
+    const depth = Math.random();
+    return {
+      x: Math.random() * width,
+      y: initial ? Math.random() * height : -12 - Math.random() * height * .18,
+      radius: .65 + depth * 1.55,
+      speed: .32 + depth * .58,
+      opacity: .18 + depth * .42,
+      drift: (Math.random() - .5) * .34,
+      phase: Math.random() * Math.PI * 2,
+      swaySpeed: .35 + Math.random() * .55
+    };
+  }
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    pixelsPerUnit = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * pixelsPerUnit);
+    canvas.height = Math.round(height * pixelsPerUnit);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    context.setTransform(pixelsPerUnit, 0, 0, pixelsPerUnit, 0, 0);
+
+    const count = reducedMotion ? Math.round(desiredFlakeCount() * .55) : desiredFlakeCount();
+    flakes = Array.from({ length: count }, () => createFlake(true));
+  }
+
+  function draw(time) {
+    const delta = Math.min((time - previousTime) / 16.667, 2);
+    previousTime = time;
+    context.clearRect(0, 0, width, height);
+
+    for (const flake of flakes) {
+      if (!reducedMotion) {
+        flake.y += flake.speed * delta;
+        flake.x += (flake.drift + Math.sin(time * .001 * flake.swaySpeed + flake.phase) * .18) * delta;
+      }
+
+      if (flake.y > height + 12 || flake.x < -20 || flake.x > width + 20) {
+        const replacement = createFlake(false);
+        flake.x = replacement.x;
+        flake.y = replacement.y;
+        flake.radius = replacement.radius;
+        flake.speed = replacement.speed;
+        flake.opacity = replacement.opacity;
+        flake.drift = replacement.drift;
+        flake.phase = replacement.phase;
+        flake.swaySpeed = replacement.swaySpeed;
+        if (flake.y > height) flake.y = -12;
+      }
+
+      context.beginPath();
+      context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+      context.fillStyle = `rgba(244,248,255,${flake.opacity})`;
+      context.fill();
+    }
+
+    animationFrame = requestAnimationFrame(draw);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    } else if (!animationFrame) {
+      previousTime = performance.now();
+      animationFrame = requestAnimationFrame(draw);
+    }
+  });
+
+  window.addEventListener("resize", resize, { passive: true });
+  resize();
+  animationFrame = requestAnimationFrame(draw);
+})();
 </script>
 </body>
 </html>
