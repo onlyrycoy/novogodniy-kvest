@@ -28,19 +28,19 @@
     style.textContent = `
       .qr-modal{position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.88);backdrop-filter:blur(5px)}
       .qr-modal.open{display:flex}
-      .qr-dialog{width:min(760px,100%);max-height:min(820px,calc(100dvh - 40px));display:flex;flex-direction:column;border:1px solid #DCEBFA;border-radius:22px;background:#0a0a09;box-shadow:0 24px 70px rgba(0,0,0,.65);overflow:hidden}
+      .qr-dialog{width:min(760px,100%);max-height:min(820px,calc(100dvh - 40px));display:flex;flex-direction:column;border:1px solid #DCEBFA;border-radius:22px;background:#0A0E14;box-shadow:0 24px 70px rgba(0,0,0,.65);overflow:hidden}
       .qr-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 18px;border-bottom:1px solid rgba(169,223,255,.22)}
       .qr-header h2{margin:0;color:#DCEBFA;font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;letter-spacing:3px}
       .qr-close{width:auto!important;min-height:42px!important;padding:0 16px!important;font-size:17px!important}
       .qr-body{overflow-y:auto;padding:20px 24px 24px}
       .qr-status{border:1px solid #DCEBFA;border-radius:16px;padding:16px 18px;margin-bottom:18px;text-align:center;font-size:24px;letter-spacing:2px}
       .qr-status.ready{color:#DCEBFA;box-shadow:0 0 18px rgba(169,223,255,.14)}
-      .qr-status.not-ready{color:#dcb0a8;border-color:#a66f65}
+      .qr-status.not-ready{color:#DCEBFA;border-color:#70C7FF}
       .qr-summary{margin:0 0 18px;color:#DCEBFA;text-align:center;font-size:17px}
       .qr-errors{display:grid;gap:10px}
-      .qr-error{border-left:3px solid #a66f65;border-radius:10px;background:rgba(255,255,255,.025);padding:12px 14px;color:#f2eee5}
+      .qr-error{border-left:3px solid #70C7FF;border-radius:10px;background:rgba(255,255,255,.025);padding:12px 14px;color:#F3F8FF}
       .qr-error-location{display:block;color:#DCEBFA;font-size:16px;margin-bottom:3px}
-      .qr-error-message{color:#ddd4c5;font-size:16px}
+      .qr-error-message{color:#F3F8FF;font-size:16px}
       .qr-empty{border:1px solid rgba(169,223,255,.22);border-radius:14px;padding:18px;text-align:center;color:#DCEBFA}
       @media(max-width:700px){
         .qr-modal{padding:0}
