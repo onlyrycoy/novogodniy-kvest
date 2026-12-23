@@ -260,7 +260,8 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 .confirm-actions{display:flex;justify-content:center;gap:14px}.confirm-actions .gold-button{width:auto;min-width:180px;padding:0 26px;font-size:21px}
 .refusal-question{font-size:clamp(38px,9vw,68px);line-height:.95;font-weight:500;margin:0 0 38px;color:#DCEBFA;text-shadow:0 0 26px rgba(169,223,255,.14)}
 
-.quest-container{width:min(680px,calc(100% - 36px));margin:auto;padding:70px 0;text-align:center}.quest-container h2{color:var(--ice-accent);letter-spacing:6px;font-size:32px}
+.quest-container{width:min(680px,calc(100% - 36px));margin:auto;padding:70px 0;text-align:center;overflow:hidden}.quest-container h2{color:var(--ice-accent);letter-spacing:6px;font-size:32px}
+.quest-page{width:100%}.quest-page-entering{position:absolute;left:0;width:100%;top:70px}
 .quest-puzzle{margin:30px auto 22px;color:#F3F8FF;font-size:21px}.quest-form{display:flex;gap:10px;justify-content:center}
 .quest-form input{width:min(330px,55%);border:1px solid var(--ice-silver);border-radius:14px;background:#090D12;color:var(--white);padding:15px;outline:none}
 .quest-form .gold-button{width:auto;min-width:130px;min-height:52px;font-size:19px}
@@ -280,14 +281,15 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 .ending-container{width:min(760px,calc(100% - 36px));min-height:100svh;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:55px 18px}
 .ending-title{margin:0 0 22px;color:#DCEBFA;font-size:clamp(38px,10vw,68px);font-weight:400;letter-spacing:.12em}
 .ending-placeholder{max-width:560px;margin:0;color:#DCEBFA;font-size:clamp(19px,5vw,27px);line-height:1.35}
-.final-reaction{position:fixed;inset:0;z-index:90;display:none;pointer-events:none;overflow:hidden;background:#020202}
+.final-reaction{position:fixed;inset:0;z-index:90;display:none;pointer-events:none;overflow:hidden;background:transparent}
 .final-reaction.active{display:block}
-.final-reaction .final-rift{position:absolute;left:50%;top:50%;width:2px;height:100%;transform:translate(-50%,-50%) scaleY(.05);background:linear-gradient(transparent,rgba(169,223,255,.18) 20%,#DCEBFA 50%,rgba(169,223,255,.18) 80%,transparent);box-shadow:0 0 18px rgba(169,223,255,.5);opacity:0;animation:finalRift 3.2s cubic-bezier(.22,.61,.36,1) both}
-.final-reaction .final-word{position:absolute;left:50%;top:50%;width:calc(100% - 32px);transform:translate(-50%,-50%);color:#DCEBFA;font-size:clamp(23px,7vw,48px);letter-spacing:.16em;text-align:center;text-shadow:0 0 24px rgba(169,223,255,.4);opacity:0;animation:finalWord 3.2s ease both}
-.final-reaction::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(169,223,255,.12),transparent 18%,rgba(0,0,0,.92) 72%);opacity:0;animation:finalDark 3.2s ease both}
-@keyframes finalRift{0%{opacity:0;transform:translate(-50%,-50%) scaleY(.05) scaleX(1)}18%{opacity:.95}65%{opacity:.8;transform:translate(-50%,-50%) scaleY(1) scaleX(35)}100%{opacity:0;transform:translate(-50%,-50%) scaleY(1) scaleX(240)}}
-@keyframes finalWord{0%,35%{opacity:0;filter:blur(5px)}55%,82%{opacity:1;filter:blur(0)}100%{opacity:0}}
-@keyframes finalDark{0%{opacity:.1}25%{opacity:.85}72%{opacity:.45}100%{opacity:0}}
+.final-reaction::before{content:"";position:absolute;inset:-12%;background:radial-gradient(ellipse at 50% 50%,rgba(220,235,250,.5) 0,rgba(112,199,255,.24) 12%,rgba(112,199,255,.08) 28%,transparent 58%,rgba(2,8,18,.12) 100%);opacity:0;animation:finalIceGlow .85s cubic-bezier(.22,.61,.36,1) both}
+.final-reaction .final-rift{position:absolute;left:50%;top:50%;width:min(680px,76vw);height:min(680px,76vw);transform:translate(-50%,-50%) scale(.72);border-radius:50%;border:1px solid rgba(220,235,250,.22);box-shadow:0 0 55px rgba(112,199,255,.14),inset 0 0 42px rgba(169,223,255,.08);opacity:0;animation:finalIceHalo .85s ease-out both}
+.final-reaction .final-word{display:none}
+#final.final-dissolve{animation:finalDissolve .85s ease both}
+@keyframes finalIceGlow{0%{opacity:0;transform:scale(.82)}28%{opacity:.72}72%{opacity:.42}100%{opacity:0;transform:scale(1.14)}}
+@keyframes finalIceHalo{0%{opacity:0;transform:translate(-50%,-50%) scale(.72);filter:blur(8px)}35%{opacity:.7}100%{opacity:0;transform:translate(-50%,-50%) scale(1.18);filter:blur(3px)}}
+@keyframes finalDissolve{0%{opacity:1;filter:blur(0)}100%{opacity:.12;filter:blur(8px);transform:scale(.985)}}
 
 .transitioning{animation:screenOut .42s ease forwards}.entering{animation:screenIn .52s cubic-bezier(.22,.61,.36,1) forwards}
 .fade-up{animation:fadeUp .48s cubic-bezier(.22,.61,.36,1) both}.fade-up.d1{animation-delay:.06s}.fade-up.d2{animation-delay:.12s}.fade-up.d3{animation-delay:.18s}.fade-up.d4{animation-delay:.24s}
@@ -560,6 +562,7 @@ const questStorageKey = "cityQuestProgress";
 let revealedHintIndex = -1;
 let completedStages = [];
 let openedHints = {};
+let questFarthestOpened = 0;
 let questCurrentIndex = loadQuestProgress();
 
 const supabaseConfig=window.SUPABASE_CONFIG || {};
@@ -690,14 +693,24 @@ function loadQuestProgress(){
     }
     if(saved?.openedHints && typeof saved.openedHints==="object")openedHints=saved.openedHints;
     if(saved && Number.isInteger(saved.currentIndex) && saved.currentIndex >= 0 && saved.currentIndex <= questData.stages.length){
-      return saved.currentIndex;
+      questFarthestOpened=Math.max(saved.currentIndex, ...completedStages.map(index=>index+1));
+      let viewedIndex=questFarthestOpened;
+      try{
+        const sessionIndex=Number(sessionStorage.getItem("cityQuestViewIndex"));
+        if(Number.isInteger(sessionIndex)&&sessionIndex>=0&&sessionIndex<=questFarthestOpened&&sessionIndex<questData.stages.length)viewedIndex=sessionIndex;
+      }catch(e){}
+      return viewedIndex;
     }
   }catch(e){}
   return 0;
 }
 
-function saveQuestProgress(){
-  try{localStorage.setItem(questStorageKey,JSON.stringify({currentIndex:questCurrentIndex,completedStages,openedHints,screen:currentScreen,confirmationIndex,refusalActive:document.getElementById("confirmBack").style.display==="none"}))}catch(e){}
+function saveQuestProgress(preserveFarthest=false){
+  if(!preserveFarthest){
+    questFarthestOpened=Math.max(questFarthestOpened,questCurrentIndex);
+  }
+  try{sessionStorage.setItem("cityQuestViewIndex",String(questCurrentIndex))}catch(e){}
+  try{localStorage.setItem(questStorageKey,JSON.stringify({currentIndex:questFarthestOpened,completedStages,openedHints,screen:currentScreen,confirmationIndex,refusalActive:document.getElementById("confirmBack").style.display==="none"}))}catch(e){}
 }
 
 function saveAppState(){
@@ -740,36 +753,39 @@ function checkFinalAnswer(){
     finalReactionLock=true;
     input.disabled=true;
     document.getElementById("checkFinalAnswer").disabled=true;
+    questCurrentIndex=questData.stages.length;
+    saveQuestProgress();
+    saveAppState();
     runPasswordReaction(null,"correct",()=>{
       const reaction=document.getElementById("finalReaction");
+      const finalScreen=document.getElementById("final");
+      finalScreen.classList.add("final-dissolve");
       reaction.classList.add("active");
       reaction.setAttribute("aria-hidden","false");
       setTimeout(()=>{
+        changeScreen("ending");
+      },520);
+      setTimeout(()=>{
         reaction.classList.remove("active");
         reaction.setAttribute("aria-hidden","true");
+        finalScreen.classList.remove("final-dissolve");
         finalReactionLock=false;
-        changeScreen("ending");
-      },3200);
+      },940);
     },"","ЗАЕБИСЬ");
   }else{
     result.textContent="Ответ не принят.";
   }
 }
 
-function renderQuest(){
-  revealedHintIndex = Number.isInteger(openedHints[questCurrentIndex]) ? openedHints[questCurrentIndex] : -1;
-  const container = document.getElementById("questContainer");
-  if(questCurrentIndex >= questData.stages.length){
-    container.innerHTML=`<h2>КВЕСТ ЗАВЕРШЁН</h2><p class="quest-description">Все тестовые этапы пройдены.</p>`;
-    updateQuestForwardButton();
-    return;
-  }
-  const stage = questData.stages[questCurrentIndex];
+function questPageMarkup(index){
+  const stage = questData.stages[index];
+  if(!stage)return "";
   const hints = stage.hints || [];
-  container.innerHTML=`
+  const hintIndex = Number.isInteger(openedHints[index]) ? openedHints[index] : -1;
+  return `
     <div class="quest-meta">${escapeHtml(stage.type)}</div>
     <h2>${escapeHtml(stage.title)}</h2>
-    <div class="quest-progress">Этап ${questCurrentIndex + 1} / ${questData.stages.length}</div>
+    <div class="quest-progress">Этап ${index + 1} / ${questData.stages.length}</div>
     <p class="quest-description">${escapeHtml(stage.description)}</p>
     <p class="quest-puzzle">${escapeHtml(stage.puzzle)}</p>
     ${stage.extraText?`<p class="quest-description">${escapeHtml(stage.extraText)}</p>`:""}
@@ -779,21 +795,74 @@ function renderQuest(){
     </div>
     <div class="quest-empty-result" id="questEmptyResult" aria-live="polite"></div>
     <div class="quest-hints">
-      ${hints.length && revealedHintIndex < 0 ? `<button class="gold-button" type="button" id="showHint">ПОКАЗАТЬ ПОДСКАЗКУ</button>` : ""}
-      <p class="hint-text" id="hintText">${revealedHintIndex >= 0 ? escapeHtml(hints[0] || "") : ""}</p>
+      ${hints.length && hintIndex < 0 ? `<button class="gold-button" type="button" id="showHint">ПОКАЗАТЬ ПОДСКАЗКУ</button>` : ""}
+      <p class="hint-text" id="hintText">${hintIndex >= 0 ? escapeHtml(hints[0] || "") : ""}</p>
     </div>`;
+}
+
+function renderQuest(){
+  revealedHintIndex = Number.isInteger(openedHints[questCurrentIndex]) ? openedHints[questCurrentIndex] : -1;
+  const container = document.getElementById("questContainer");
+  if(questCurrentIndex >= questData.stages.length){
+    container.innerHTML=`<div class="quest-page"><h2>КВЕСТ ЗАВЕРШЁН</h2><p class="quest-description">Все тестовые этапы пройдены.</p></div>`;
+    updateQuestForwardButton();
+    return;
+  }
+  container.innerHTML=`<div class="quest-page">${questPageMarkup(questCurrentIndex)}</div>`;
   updateQuestForwardButton();
+}
+
+let questNavigationLock=false;
+
+function navigateQuest(targetIndex,direction){
+  if(questNavigationLock||targetIndex<0||targetIndex>=questData.stages.length)return;
+  const container=document.getElementById("questContainer");
+  const oldPage=container.querySelector(".quest-page");
+  if(!oldPage)return;
+  questNavigationLock=true;
+  document.getElementById("questForward").disabled=true;
+  document.getElementById("questBack").disabled=true;
+
+  const incoming=document.createElement("div");
+  incoming.className="quest-page quest-page-entering";
+  incoming.innerHTML=questPageMarkup(targetIndex);
+  container.appendChild(incoming);
+
+  const forward=direction==="forward";
+  const oldEnd=forward?"-105%":"105%";
+  const incomingStart=forward?"105%":"-105%";
+  const timing={duration:430,easing:"cubic-bezier(.22,.61,.36,1)",fill:"forwards"};
+  const oldAnimation=oldPage.animate(
+    [{transform:"translateX(0)",opacity:1},{transform:`translateX(${oldEnd})`,opacity:.35}],
+    timing
+  );
+  const incomingAnimation=incoming.animate(
+    [{transform:`translateX(${incomingStart})`,opacity:.35},{transform:"translateX(0)",opacity:1}],
+    timing
+  );
+
+  Promise.all([oldAnimation.finished,incomingAnimation.finished]).then(()=>{
+    questCurrentIndex=targetIndex;
+    saveQuestProgress();
+    renderQuest();
+    questNavigationLock=false;
+    document.getElementById("questForward").disabled=false;
+    document.getElementById("questBack").disabled=false;
+  }).catch(()=>{});
 }
 
 function updateQuestForwardButton(){
   const forward=document.getElementById("questForward");
   if(!forward)return;
   const nextIndex=questCurrentIndex+1;
-  const canGoForward=Number.isInteger(nextIndex)
-    && nextIndex >= 0
-    && nextIndex < questData.stages.length
-    && completedStages.map(Number).includes(nextIndex);
+  const canGoForward=isQuestStageOpened(nextIndex);
   forward.hidden=!canGoForward;
+}
+
+function isQuestStageOpened(index){
+  if(!Number.isInteger(index)||index<0||index>=questData.stages.length)return false;
+  const derivedFarthest=Math.max(questFarthestOpened,questCurrentIndex,...completedStages.map(completedIndex=>completedIndex+1));
+  return index<=derivedFarthest;
 }
 
 let passwordReactionLock=false;
@@ -883,21 +952,17 @@ document.addEventListener("click",e=>{
     openHintConfirmModal();
   }
   if(e.target.closest("#nextQuestStage"))renderQuest();
-  if(e.target.closest("#questForward")&&!transitioning){
+  if(e.target.closest("#questForward")&&!transitioning&&!questNavigationLock){
     const nextIndex=questCurrentIndex+1;
-    if(nextIndex < questData.stages.length && completedStages.includes(nextIndex)){
-      questCurrentIndex=nextIndex;
-      saveQuestProgress();
-      renderQuest();
+    if(isQuestStageOpened(nextIndex)){
+      navigateQuest(nextIndex,"forward");
     }
   }
-  if(e.target.closest("#questBack")&&!transitioning){
+  if(e.target.closest("#questBack")&&!transitioning&&!questNavigationLock){
     if(questCurrentIndex <= 0){
       changeScreen("confirm",()=>{confirmationIndex=3;renderConfirmation(3);saveAppState()});
     }else{
-      questCurrentIndex -= 1;
-      saveQuestProgress();
-      renderQuest();
+      navigateQuest(questCurrentIndex-1,"back");
     }
   }
 });
@@ -1409,7 +1474,9 @@ creatorResetModal.addEventListener("click",e=>{
 
 function resetQuestProgress(){
   try{localStorage.removeItem(questStorageKey)}catch(e){}
+  try{sessionStorage.removeItem("cityQuestViewIndex")}catch(e){}
   questCurrentIndex=0;
+  questFarthestOpened=0;
   completedStages=[];
   openedHints={};
   revealedHintIndex=-1;
