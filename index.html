@@ -1058,7 +1058,7 @@ function captureCreatorEditorDraft(){
     }
     creatorFinalDraft={
       digits,
-      finalAnswer:document.getElementById("finalAnswer")?.value || "",
+      finalAnswer:document.getElementById("creatorFinalAnswer")?.value || "",
       acceptedAnswers:document.getElementById("finalAccepted")?.value || ""
     };
     return;
@@ -1145,8 +1145,8 @@ function renderCreatorEditor(){
             <input id="finalDigit${index+1}" data-final-digit="${index}" inputmode="numeric" maxlength="1" value="${escapeHtml(digit)}">
           </div>`).join("")}
         <div class="creator-field full">
-          <label for="finalAnswer">Финальный ответ</label>
-          <textarea id="finalAnswer">${escapeHtml(answer)}</textarea>
+          <label for="creatorFinalAnswer">Финальный ответ</label>
+          <textarea id="creatorFinalAnswer">${escapeHtml(answer)}</textarea>
         </div>
         <div class="creator-field full">
           <label for="finalAccepted">Дополнительные допустимые ответы</label>
@@ -1263,7 +1263,7 @@ async function saveCreatorFinal(){
   }
   const payload={
     final_digits:digits,
-    final_answer:document.getElementById("finalAnswer").value,
+    final_answer:document.getElementById("creatorFinalAnswer").value,
     accepted_answers:creatorTextArray(document.getElementById("finalAccepted").value)
   };
   await window.saveSupabaseConfig(payload);
