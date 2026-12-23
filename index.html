@@ -461,21 +461,25 @@ async function loadSupabaseQuestData(){
     return window.QUEST_DATA;
   }
   try{
-    const [stagesResult,configResult]=await Promise.all([
-      supabaseClient.from("quest_stages").select("stage_number,stage_type,title,intro_text,riddle_text,hint1,hint2,success_text,is_active,updated_at,extra_text,password,accepted_answers").eq("is_active",true).order("stage_number",{ascending:true}),
-      supabaseClient.from("quest_config").select("id,final_digits,final_answer,accepted_answers,updated_at").eq("id",1).maybeSingle()
-    ]);
+    const stagesResult=await supabaseClient.from("quest_stages").select("stage_number,stage_type,title,intro_text,riddle_text,hint1,hint2,success_text,is_active,updated_at,extra_text,password,accepted_answers").eq("is_active",true).order("stage_number",{ascending:true});
     if(stagesResult.error)throw stagesResult.error;
-    if(configResult.error)throw configResult.error;
     const remoteStages=(stagesResult.data || []).slice(0,6).map(mapRemoteStage);
     if(remoteStages.length!==6)throw new Error("Supabase quest_stages must contain six active stages.");
-    const remoteConfig=configResult.data;
+    let remoteConfig=null;
+    try{
+      const configResult=await supabaseClient.from("quest_config").select("id,final_digits,final_answer,accepted_answers,updated_at").eq("id",1).maybeSingle();
+      if(configResult.error)throw configResult.error;
+      remoteConfig=configResult.data;
+    }catch(configError){
+      console.error("Не удалось загрузить quest_config из Supabase.",configError);
+    }
+    const localFinal=window.QUEST_DATA?.final || {};
     questData={
       stages:remoteStages,
       final:{
-        digits:parseDigitsValue(remoteConfig?.final_digits),
-        finalAnswer:remoteConfig?.final_answer || "",
-        acceptedAnswers:parseArrayValue(remoteConfig?.accepted_answers)
+        digits:remoteConfig ? parseDigitsValue(remoteConfig.final_digits) : localFinal.digits,
+        finalAnswer:remoteConfig?.final_answer || localFinal.finalAnswer || "",
+        acceptedAnswers:remoteConfig ? parseArrayValue(remoteConfig.accepted_answers) : (localFinal.acceptedAnswers || [])
       }
     };
     window.QUEST_DATA=questData;
