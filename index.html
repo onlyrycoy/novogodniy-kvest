@@ -110,6 +110,25 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 .creator-footer .gold-button{width:auto!important;min-height:52px!important;padding:0 22px!important;font-size:18px!important}
 .creator-footer .creator-danger{border-color:#a66f65!important;color:#dcb0a8!important}
 .creator-reset-confirm{max-width:430px;margin:0 auto;text-align:center}
+.supabase-fallback-notice{position:fixed;left:50%;bottom:18px;z-index:150;width:min(560px,calc(100% - 28px));transform:translateX(-50%);border:1px solid var(--gold-soft);border-radius:14px;background:rgba(10,10,9,.96);color:#d7c49b;padding:12px 16px;text-align:center;font-size:16px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+.quest-empty-result{min-height:22px;margin-top:12px;color:#dcb0a8;font-size:17px}
+.reaction-success-text{position:absolute;z-index:5;left:50%;top:calc(50% + 58px);width:min(560px,calc(100% - 32px));transform:translateX(-50%);color:#d7c49b;font-size:clamp(16px,4vw,22px);line-height:1.25;text-align:center;opacity:0;animation:successTextReveal .95s cubic-bezier(.22,.61,.36,1) both}
+@keyframes successTextReveal{0%,22%{opacity:0;transform:translate(-50%,8px);filter:blur(3px)}55%,88%{opacity:1;transform:translate(-50%,0);filter:blur(0)}100%{opacity:1}}
+.creator-unsaved-modal{position:fixed;inset:0;z-index:170;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82);backdrop-filter:blur(6px)}
+.creator-unsaved-modal.open{display:flex}
+.creator-unsaved-dialog{width:min(430px,100%);padding:30px;border:1px solid var(--gold-soft);border-radius:22px;background:#0a0a09;box-shadow:0 24px 70px rgba(0,0,0,.65);text-align:center;animation:creatorIn .35s ease both}
+.creator-unsaved-dialog h2{margin:0 0 22px;color:#f1dfb9;font-size:22px;line-height:1.25;letter-spacing:1px}
+.creator-unsaved-actions{display:flex;gap:12px}
+.creator-unsaved-actions .gold-button{min-height:52px;font-size:17px}
+@media(max-width:700px){.creator-unsaved-modal{padding:14px}.creator-unsaved-dialog{padding:24px 18px}.creator-unsaved-actions{flex-direction:column}}
+.hint-confirm-modal{position:fixed;inset:0;z-index:125;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82);backdrop-filter:blur(6px)}
+.hint-confirm-modal.open{display:flex}
+.hint-confirm-dialog{width:min(430px,100%);padding:30px;border:1px solid var(--gold-soft);border-radius:22px;background:#0a0a09;box-shadow:0 24px 70px rgba(0,0,0,.65);text-align:center;animation:creatorIn .35s ease both}
+.hint-confirm-dialog h2{margin:0 0 22px;color:#f1dfb9;font-size:24px;line-height:1.18;letter-spacing:2px}
+.hint-confirm-actions{display:flex;gap:12px}
+.hint-confirm-actions .gold-button{min-height:52px;font-size:17px}
+.hint-confirm-actions .hint-confirm-yes{border-color:var(--gold)!important;color:#efc978!important}
+@media(max-width:700px){.hint-confirm-modal{padding:14px}.hint-confirm-dialog{padding:24px 18px}.hint-confirm-dialog h2{font-size:21px}.hint-confirm-actions{flex-direction:column}}
 @media(max-width:700px){
  .creator-modal.creator-panel-open{padding:0}
  .creator-modal.creator-panel-open .creator-dialog{width:100%;height:100dvh;height:100svh;max-height:100dvh;max-height:100svh;border-radius:0}
@@ -194,9 +213,6 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 @keyframes goldWave{0%{opacity:0;transform:translateY(70%)}45%{opacity:.85}100%{opacity:0;transform:translateY(-75%)}}
 @keyframes finalReveal{0%{opacity:0}35%{opacity:.95}100%{opacity:.15}}
 @keyframes passwordShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
-.reaction-overlay.correct-success.correct-1 .reaction-label,
-.reaction-overlay.correct-success.correct-3 .reaction-label,
-.reaction-overlay.correct-success .reaction-label{animation:none!important;opacity:1!important}
 .reaction-overlay.correct-success.correct-1::before{animation-duration:3.05s}
 .reaction-overlay.correct-success.correct-2::before{animation-duration:3.05s}
 .reaction-overlay.correct-success.correct-3::before{animation-duration:3.05s}
@@ -204,23 +220,23 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 .reaction-overlay.correct-success.correct-5::before{animation-duration:3.05s}
 .reaction-overlay.correct-success.correct-6::before{animation-duration:3.05s}
 
-.reaction-overlay.correct-success{background:rgba(2,2,2,.94);animation:dmCorrectOverlay 2.85s ease both}
-.reaction-overlay.correct-success::before{content:"";position:absolute;inset:-12%;background:radial-gradient(ellipse at center,transparent 0 18%,rgba(0,0,0,.18) 42%,rgba(0,0,0,.82) 100%);animation:dmDarken 2.85s ease both}
-.reaction-overlay.correct-success .reaction-label{top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,7vw,44px);letter-spacing:.18em;animation:dmAcceptedLabel 2.85s linear both !important;clip-path:inset(0 50% 0 50%)}
-.reaction-overlay.correct-success .reaction-label::before,.reaction-overlay.correct-success .reaction-label::after{content:"";position:absolute;z-index:-1;top:-50vh;height:100vh;width:3px;background:linear-gradient(90deg,transparent,rgba(240,221,169,.9),rgba(215,179,106,.38),transparent);box-shadow:0 0 14px rgba(215,179,106,.42);animation:dmGoldDoor 2.85s cubic-bezier(.22,.61,.36,1) both}
+.reaction-overlay.correct-success{background:rgba(2,2,2,.94);animation:dmCorrectOverlay .95s ease both}
+.reaction-overlay.correct-success::before{content:"";position:absolute;inset:-12%;background:radial-gradient(ellipse at center,rgba(215,179,106,.16) 0,transparent 24%,rgba(0,0,0,.7) 72%);animation:dmCorrectIntro .95s ease both}
+.reaction-overlay.correct-success .reaction-label{z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,7vw,44px);letter-spacing:.18em;opacity:0;clip-path:none;animation:dmAcceptedLabel .95s cubic-bezier(.22,.61,.36,1) both}
+.reaction-overlay.correct-success .reaction-label::before,.reaction-overlay.correct-success .reaction-label::after{content:"";position:absolute;z-index:-1;top:-50vh;height:100vh;width:3px;background:linear-gradient(90deg,transparent,rgba(240,221,169,.9) 45%,rgba(215,179,106,.38),transparent);box-shadow:0 0 14px rgba(215,179,106,.42);opacity:0;animation:dmGoldDoor .95s cubic-bezier(.22,.61,.36,1) both}
 .reaction-overlay.correct-success .reaction-label::before{right:50%;--door-travel:-50vw}
 .reaction-overlay.correct-success .reaction-label::after{left:50%;--door-travel:50vw}
 .dm-passage{position:absolute;z-index:3;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%) scaleX(.001);transform-origin:center;background:linear-gradient(90deg,rgba(201,168,101,.58),rgba(240,221,169,.2) 3%,transparent 9%,transparent 91%,rgba(240,221,169,.2) 97%,rgba(201,168,101,.58));box-shadow:0 0 24px rgba(215,179,106,.12);opacity:0}
-.reaction-overlay.correct-success .dm-passage{animation:dmPassage 2.85s cubic-bezier(.22,.61,.36,1) both}
+.reaction-overlay.correct-success .dm-passage{animation:dmPassage .95s cubic-bezier(.22,.61,.36,1) both}
 .reaction-overlay.wrong::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(92,17,20,.18),rgba(18,3,4,.18) 55%,transparent 78%);opacity:0;animation:dmWrongGlow .85s ease both}
 .reaction-overlay.wrong::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(120,30,34,.08) 23px 24px,transparent 25px 41px);opacity:0;animation:dmWrongSignal .85s steps(4,end) both}
 .reaction-overlay.wrong .reaction-label{top:50%;font-size:clamp(18px,6vw,34px);color:#d8aaa5;letter-spacing:.12em;animation:dmWrongLabel .85s ease both;text-shadow:0 0 14px rgba(120,30,34,.25)}
 .dm-signal-glitch{animation:dmScreenGlitch .85s steps(3,end)}
-@keyframes dmCorrectOverlay{0%,58%{background:rgba(2,2,2,.94)}78%{background:rgba(2,2,2,.82)}100%{background:rgba(2,2,2,0)}}
-@keyframes dmDarken{0%{opacity:0}18%{opacity:.35}58%{opacity:1}100%{opacity:0}}
-@keyframes dmPassage{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.001)}12%{opacity:.95}58%{opacity:.72}78%{opacity:.5}100%{opacity:0;transform:translate(-50%,-50%) scaleX(1)}}
-@keyframes dmAcceptedLabel{0%,8%{clip-path:inset(0 50% 0 50%);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:1}}
-@keyframes dmGoldDoor{0%{opacity:0;transform:translateX(0) scaleX(1)}12%{opacity:.9}100%{opacity:0;transform:translateX(var(--door-travel)) scaleX(200)}}
+@keyframes dmCorrectOverlay{0%,12%{background:rgba(2,2,2,.94)}18%,82%{background:rgba(2,2,2,.82)}100%{background:rgba(2,2,2,.68)}}
+@keyframes dmCorrectIntro{0%{opacity:.05}18%,100%{opacity:1}}
+@keyframes dmPassage{0%,12%{opacity:0;transform:translate(-50%,-50%) scaleX(.001)}18%{opacity:.75}70%{opacity:.45}100%{opacity:.12;transform:translate(-50%,-50%) scaleX(1)}}
+@keyframes dmAcceptedLabel{0%,16%{opacity:0;transform:translate(-50%,-50%) translateY(5px);filter:blur(3px)}24%{opacity:.55}55%,88%{opacity:1;transform:translate(-50%,-50%) translateY(0);filter:blur(0)}100%{opacity:1}}
+@keyframes dmGoldDoor{0%,12%{opacity:0;transform:translateX(0) scaleX(1)}18%{opacity:.95}78%{opacity:.65}100%{opacity:0;transform:translateX(var(--door-travel)) scaleX(18)}}
 @keyframes dmWrongGlow{0%,100%{opacity:0}18%,68%{opacity:1}}
 @keyframes dmWrongSignal{0%,100%{opacity:0;transform:translateX(0)}18%{opacity:.7;transform:translateX(-3px)}42%{opacity:.35;transform:translateX(4px)}70%{opacity:.55;transform:translateX(-1px)}}
 @keyframes dmWrongLabel{0%,100%{opacity:0}18%,72%{opacity:1}78%{opacity:.25}}
@@ -266,17 +282,17 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 @keyframes finalWord{0%,35%{opacity:0;filter:blur(5px)}55%,82%{opacity:1;filter:blur(0)}100%{opacity:0}}
 @keyframes finalDark{0%{opacity:.1}25%{opacity:.85}72%{opacity:.45}100%{opacity:0}}
 
-.transitioning{animation:screenOut .55s ease forwards}.entering{animation:screenIn .65s cubic-bezier(.22,.61,.36,1) forwards}
-.fade-up{animation:fadeUp .65s cubic-bezier(.22,.61,.36,1) both}.fade-up.d1{animation-delay:.12s}.fade-up.d2{animation-delay:.24s}.fade-up.d3{animation-delay:.36s}.fade-up.d4{animation-delay:.48s}
+.transitioning{animation:screenOut .42s ease forwards}.entering{animation:screenIn .52s cubic-bezier(.22,.61,.36,1) forwards}
+.fade-up{animation:fadeUp .48s cubic-bezier(.22,.61,.36,1) both}.fade-up.d1{animation-delay:.06s}.fade-up.d2{animation-delay:.12s}.fade-up.d3{animation-delay:.18s}.fade-up.d4{animation-delay:.24s}
 @keyframes screenOut{to{opacity:0;transform:translateY(-12px);filter:blur(3px)}}
 @keyframes screenIn{from{opacity:0;transform:translateY(38px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 
 #home.intro-run .intro-item{opacity:0;transform:translateY(16px)}
-#home.intro-run .intro-star{animation:fadeUp .7s .95s both}#home.intro-run h1{animation:fadeUp .8s 1.15s both}
-#home.intro-run .signature{animation:fadeUp .7s 1.45s both}#home.intro-run .motto{animation:fadeUp .7s 1.75s both}
-#home.intro-run .main-buttons{animation:fadeUp .75s 2.18s both}
-#home.intro-run .forest,#home.intro-run .snow{animation:fadeUp .95s .45s both}
+#home.intro-run .intro-star{animation:fadeUp .48s .18s both}#home.intro-run h1{animation:fadeUp .52s .32s both}
+#home.intro-run .signature{animation:fadeUp .48s .46s both}#home.intro-run .motto{animation:fadeUp .48s .58s both}
+#home.intro-run .main-buttons{animation:fadeUp .52s .72s both}
+#home.intro-run .forest,#home.intro-run .snow{animation:fadeUp .65s .08s both}
 .body-intro{animation:blackToSite 1s .45s both}@keyframes blackToSite{from{background:#000}to{background:radial-gradient(ellipse at 50% 12%,#25221b 0%,transparent 35%),linear-gradient(to bottom,#050505,#101111 65%,#050606)}}
 
 @media(max-width:600px){
@@ -356,6 +372,7 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 <div class="reaction-overlay" id="reactionOverlay" aria-hidden="true">
   <div class="dm-passage" aria-hidden="true"></div>
   <div class="reaction-label" id="reactionLabel"></div>
+  <div class="reaction-success-text" id="reactionSuccessText"></div>
 </div>
 
   <div class="final-reaction" id="finalReaction" aria-hidden="true">
@@ -392,6 +409,26 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
     <div class="creator-reset-actions">
       <button class="gold-button creator-reset-confirm-button" id="creatorResetConfirm" type="button">СБРОСИТЬ</button>
       <button class="gold-button creator-reset-cancel-button" id="creatorResetCancel" type="button">ОТМЕНА</button>
+    </div>
+  </div>
+
+  <div class="creator-unsaved-modal" id="creatorUnsavedModal" role="dialog" aria-modal="true" aria-labelledby="creatorUnsavedTitle" aria-hidden="true">
+    <div class="creator-unsaved-dialog">
+      <h2 id="creatorUnsavedTitle">У ВАС ЕСТЬ НЕСОХРАНЁННЫЕ ИЗМЕНЕНИЯ. ЗАКРЫТЬ ПАНЕЛЬ БЕЗ СОХРАНЕНИЯ?</h2>
+      <div class="creator-unsaved-actions">
+        <button class="gold-button" id="creatorUnsavedClose" type="button">ЗАКРЫТЬ</button>
+        <button class="gold-button" id="creatorUnsavedReturn" type="button">ВЕРНУТЬСЯ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hint-confirm-modal" id="hintConfirmModal" role="dialog" aria-modal="true" aria-labelledby="hintConfirmTitle" aria-hidden="true">
+  <div class="hint-confirm-dialog">
+    <h2 id="hintConfirmTitle">ЕБАТЬ, ВЫ ЧТО, УЖЕ СДАЁТЕСЬ?</h2>
+    <div class="hint-confirm-actions">
+      <button class="gold-button hint-confirm-yes" id="hintConfirmYes" type="button">ДА, ПОКАЗЫВАЙ</button>
+      <button class="gold-button" id="hintConfirmNo" type="button">НЕТ, Я СПРАВЛЮСЬ</button>
     </div>
   </div>
 </div>
@@ -440,10 +477,10 @@ function changeScreen(toId,prepare){
     saveAppState();
     let entered=false;
     const unlock=()=>{if(entered)return;entered=true;to.classList.remove("entering");transitioning=false};
-    setTimeout(unlock,750);
+    setTimeout(unlock,560);
     to.addEventListener("animationend",e=>{if(e.target===to)unlock()},{once:true});
   };
-  const fallback=setTimeout(finish,650);
+  const fallback=setTimeout(finish,520);
   from.addEventListener("animationend",e=>{if(e.target===from)finish()},{once:true});
 }
 
@@ -474,15 +511,15 @@ function transitionConfirmation(update){
     update();
     const entering=content.animate(
       [{opacity:0,transform:"translateY(34px)"},{opacity:1,transform:"translateY(0)"}],
-      {duration:650,easing:"cubic-bezier(.22,.61,.36,1)",fill:"both"}
+      {duration:500,easing:"cubic-bezier(.22,.61,.36,1)",fill:"both"}
     );
-    setTimeout(()=>{entering.cancel();confirmAnimating=false;},700);
+    setTimeout(()=>{entering.cancel();confirmAnimating=false;},550);
   };
   const outAnimation=content.animate(
     [{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-14px)"}],
-    {duration:650,easing:"ease",fill:"both"}
+    {duration:450,easing:"ease",fill:"both"}
   );
-  const fallback=setTimeout(finish,850);
+  const fallback=setTimeout(finish,600);
   outAnimation.finished.then(finish).catch(finish);
 }
 
@@ -556,7 +593,7 @@ function mapRemoteStage(row){
     puzzle:row.riddle_text || "",
     password:row.password || "",
     acceptedAnswers:parseArrayValue(row.accepted_answers),
-    hints:[row.hint1,row.hint2].filter(hint=>typeof hint==="string"&&hint.trim()),
+    hints:[row.hint1].filter(hint=>typeof hint==="string"&&hint.trim()),
     successMessage:row.success_text || "",
     extraText:row.extra_text || ""
   };
@@ -564,10 +601,11 @@ function mapRemoteStage(row){
 
 async function loadSupabaseQuestData(){
   if(!supabaseClient){
+    showSupabaseFallbackNotice();
     return window.QUEST_DATA;
   }
   try{
-    const stagesResult=await supabaseClient.from("quest_stages").select("stage_number,stage_type,title,intro_text,riddle_text,hint1,hint2,success_text,is_active,updated_at,extra_text,password,accepted_answers").eq("is_active",true).order("stage_number",{ascending:true});
+    const stagesResult=await supabaseClient.from("quest_stages").select("stage_number,stage_type,title,intro_text,riddle_text,hint1,success_text,is_active,updated_at,extra_text,password,accepted_answers").eq("is_active",true).order("stage_number",{ascending:true});
     if(stagesResult.error)throw stagesResult.error;
     const remoteStages=(stagesResult.data || []).slice(0,6).map(mapRemoteStage);
     if(remoteStages.length!==6)throw new Error("Supabase quest_stages must contain six active stages.");
@@ -578,6 +616,7 @@ async function loadSupabaseQuestData(){
       remoteConfig=configResult.data;
     }catch(configError){
       console.error("Не удалось загрузить quest_config из Supabase.",configError);
+      showSupabaseFallbackNotice();
     }
     const localFinal=window.QUEST_DATA?.final || {};
     questData={
@@ -592,8 +631,19 @@ async function loadSupabaseQuestData(){
     return questData;
   }catch(error){
     console.error("Не удалось загрузить данные квеста из Supabase. Используются локальные данные.",error);
+    showSupabaseFallbackNotice();
     return window.QUEST_DATA;
   }
+}
+
+function showSupabaseFallbackNotice(){
+  if(document.getElementById("supabaseFallbackNotice"))return;
+  const notice=document.createElement("div");
+  notice.id="supabaseFallbackNotice";
+  notice.className="supabase-fallback-notice";
+  notice.setAttribute("role","status");
+  notice.textContent="Актуальные данные Supabase не загрузились. Используется резервная версия квеста.";
+  document.body.appendChild(notice);
 }
 
 async function saveSupabaseStage(stageNumber,payload){
@@ -710,13 +760,15 @@ function renderQuest(){
     <div class="quest-progress">Этап ${questCurrentIndex + 1} / ${questData.stages.length}</div>
     <p class="quest-description">${escapeHtml(stage.description)}</p>
     <p class="quest-puzzle">${escapeHtml(stage.puzzle)}</p>
+    ${stage.extraText?`<p class="quest-description">${escapeHtml(stage.extraText)}</p>`:""}
     <div class="quest-form">
       <input id="questPassword" type="text" autocomplete="off" placeholder="Введите пароль">
       <button class="gold-button" type="button" id="checkQuest">Проверить</button>
     </div>
+    <div class="quest-empty-result" id="questEmptyResult" aria-live="polite"></div>
     <div class="quest-hints">
-      ${hints.length ? `<button class="gold-button" type="button" id="showHint">Показать подсказку</button>` : ""}
-      <p class="hint-text" id="hintText">${revealedHintIndex >= 0 ? escapeHtml(hints[revealedHintIndex]) : ""}</p>
+      ${hints.length && revealedHintIndex < 0 ? `<button class="gold-button" type="button" id="showHint">ПОКАЗАТЬ ПОДСКАЗКУ</button>` : ""}
+      <p class="hint-text" id="hintText">${revealedHintIndex >= 0 ? escapeHtml(hints[0] || "") : ""}</p>
     </div>`;
   updateQuestForwardButton();
 }
@@ -735,7 +787,7 @@ function updateQuestForwardButton(){
 let passwordReactionLock=false;
 let finalReactionLock=false;
 
-function runPasswordReaction(stageIndex,type,onComplete){
+function runPasswordReaction(stageIndex,type,onComplete,successText){
   if(passwordReactionLock)return;
   passwordReactionLock=true;
   const overlay=document.getElementById("reactionOverlay");
@@ -747,6 +799,11 @@ function runPasswordReaction(stageIndex,type,onComplete){
   overlay.className=`reaction-overlay active ${type==="correct"?"correct-success":"wrong"}`;
   overlay.setAttribute("aria-hidden","false");
   label.textContent=type==="correct"?"ПАРОЛЬ ПРИНЯТ":"НЕВЕРНЫЙ ПАРОЛЬ";
+  const successElement=document.getElementById("reactionSuccessText");
+  if(successElement){
+    successElement.textContent=type==="correct"?String(successText||"").trim(): "";
+    successElement.style.display=type==="correct"&&String(successText||"").trim()?"":"none";
+  }
   const quest=document.getElementById("quest");
   if(type==="wrong"){
     quest.classList.remove("dm-signal-glitch");
@@ -755,14 +812,10 @@ function runPasswordReaction(stageIndex,type,onComplete){
   }
 
   let finished=false;
-  const revealNext=()=>{
-    if(type==="correct"&&onComplete)onComplete();
-  };
   const finish=()=>{
     if(finished)return;
     finished=true;
     clearTimeout(fallback);
-    clearTimeout(revealTimer);
     overlay.className="reaction-overlay";
     overlay.setAttribute("aria-hidden","true");
     quest.classList.remove("dm-signal-glitch");
@@ -772,10 +825,10 @@ function runPasswordReaction(stageIndex,type,onComplete){
       if(button)button.disabled=false;
       if(onComplete)onComplete();
     }
+    if(type==="correct"&&onComplete)onComplete();
   };
-  const duration=type==="correct"?2850:850;
-  const revealTimer=type==="correct"?setTimeout(revealNext,2100):null;
-  const fallback=setTimeout(finish,duration+100);
+  const duration=type==="correct"?950:850;
+  const fallback=setTimeout(finish,duration);
 }
 
 function checkQuestAnswer(){
@@ -783,7 +836,15 @@ function checkQuestAnswer(){
   const stage = questData.stages[questCurrentIndex];
   const input = document.getElementById("questPassword");
   const normalizedInput = normalizeAnswer(input.value);
-  const answers = [stage.password,...(stage.acceptedAnswers || [])].map(normalizeAnswer);
+  if(!normalizedInput){
+    const emptyResult=document.getElementById("questEmptyResult");
+    if(emptyResult)emptyResult.textContent="ВВЕДИТЕ ОТВЕТ";
+    input?.focus();
+    return;
+  }
+  const emptyResult=document.getElementById("questEmptyResult");
+  if(emptyResult)emptyResult.textContent="";
+  const answers = [stage.password,...(stage.acceptedAnswers || [])].map(normalizeAnswer).filter(Boolean);
   if(answers.includes(normalizedInput)){
     runPasswordReaction(questCurrentIndex,"correct",()=>{
       if(!completedStages.includes(questCurrentIndex))completedStages.push(questCurrentIndex);
@@ -796,7 +857,7 @@ function checkQuestAnswer(){
       questCurrentIndex += 1;
       saveQuestProgress();
       renderQuest();
-    });
+    },stage.successMessage);
   }else{
     runPasswordReaction(questCurrentIndex,"wrong");
   }
@@ -805,13 +866,7 @@ function checkQuestAnswer(){
 document.addEventListener("click",e=>{
   if(e.target.closest("#checkQuest"))checkQuestAnswer();
   if(e.target.closest("#showHint")){
-    const stage=questData.stages[questCurrentIndex];
-    const hints=stage.hints || [];
-    if(!hints.length)return;
-    revealedHintIndex=Math.min(revealedHintIndex+1,hints.length-1);
-    openedHints[questCurrentIndex]=revealedHintIndex;
-    saveQuestProgress();
-    document.getElementById("hintText").textContent=hints[revealedHintIndex];
+    openHintConfirmModal();
   }
   if(e.target.closest("#nextQuestStage"))renderQuest();
   if(e.target.closest("#questForward")&&!transitioning){
@@ -838,6 +893,34 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter" && e.target.id==="finalAnswer")checkFinalAnswer();
 });
 
+const hintConfirmModal=document.getElementById("hintConfirmModal");
+
+function openHintConfirmModal(){
+  hintConfirmModal.classList.add("open");
+  hintConfirmModal.setAttribute("aria-hidden","false");
+  setTimeout(()=>document.getElementById("hintConfirmNo")?.focus(),0);
+}
+
+function closeHintConfirmModal(){
+  hintConfirmModal.classList.remove("open");
+  hintConfirmModal.setAttribute("aria-hidden","true");
+}
+
+hintConfirmModal.addEventListener("click",e=>{
+  if(e.target===hintConfirmModal)closeHintConfirmModal();
+  if(e.target.closest("#hintConfirmNo"))closeHintConfirmModal();
+  if(e.target.closest("#hintConfirmYes")){
+    const stage=questData.stages[questCurrentIndex];
+    if(!stage?.hints?.length)return;
+    revealedHintIndex=0;
+    openedHints[questCurrentIndex]=0;
+    saveQuestProgress();
+    closeHintConfirmModal();
+    document.getElementById("showHint")?.remove();
+    document.getElementById("hintText").textContent=stage.hints[0] || "";
+  }
+});
+
 function introOnce(){let shown=false;try{shown=sessionStorage.getItem("introPlayed")==="1"}catch(e){}if(!shown){document.body.classList.add("body-intro");document.getElementById("home").classList.add("intro-run");try{sessionStorage.setItem("introPlayed","1")}catch(e){}}}
 introOnce();
 
@@ -859,7 +942,7 @@ async function loadCreatorData(){
   creatorFinalDraft=null;
   const stagesResult=await supabaseClient
     .from("quest_stages")
-    .select("stage_number,stage_type,title,intro_text,riddle_text,hint1,hint2,success_text,is_active,updated_at,extra_text,password,accepted_answers")
+    .select("stage_number,stage_type,title,intro_text,riddle_text,hint1,success_text,is_active,updated_at,extra_text,password,accepted_answers")
     .order("stage_number",{ascending:true});
   if(stagesResult.error)throw stagesResult.error;
   creatorRemoteStages=(stagesResult.data || []).slice().sort((a,b)=>a.stage_number-b.stage_number);
@@ -909,6 +992,60 @@ function closeCreatorModal(){
   creatorModal.setAttribute("aria-hidden","true");
 }
 
+function creatorHasUnsavedChanges(){
+  captureCreatorEditorDraft();
+  for(const number of [1,2,3,4,5,6]){
+    const stage=creatorStageByNumber(number);
+    const draft=creatorStageDrafts[number];
+    if(!stage)return false;
+    if(draft){
+      if((draft.title||"")!==String(stage.title||""))return true;
+      if((draft.stageType||"")!==String(stage.stage_type||""))return true;
+      if((draft.introText||"")!==String(stage.intro_text||""))return true;
+      if((draft.riddleText||"")!==String(stage.riddle_text||""))return true;
+      if((draft.extraText||"")!==String(stage.extra_text||""))return true;
+      if((draft.hint1||"")!==String(stage.hint1||""))return true;
+      if((draft.successText||"")!==String(stage.success_text||""))return true;
+      if(String(draft.acceptedAnswers||"").trim()!==creatorArrayText(stage.accepted_answers).trim())return true;
+      if(String(draft.newPassword||"").trim())return true;
+    }
+  }
+  if(creatorFinalDraft){
+    const digits=creatorDigits(creatorRemoteConfig?.final_digits).join(",");
+    if(creatorFinalDraft.digits.join(",")!==digits)return true;
+    if((creatorFinalDraft.finalAnswer||"")!==String(creatorRemoteConfig?.final_answer||""))return true;
+    if((creatorFinalDraft.acceptedAnswers||"").trim()!==creatorArrayText(creatorRemoteConfig?.accepted_answers).trim())return true;
+  }
+  return false;
+}
+
+const creatorUnsavedModal=document.getElementById("creatorUnsavedModal");
+
+function requestCloseCreatorModal(){
+  captureCreatorEditorDraft();
+  if(!creatorHasUnsavedChanges()){
+    closeCreatorModal();
+    return;
+  }
+  creatorUnsavedModal.classList.add("open");
+  creatorUnsavedModal.setAttribute("aria-hidden","false");
+  setTimeout(()=>document.getElementById("creatorUnsavedReturn")?.focus(),0);
+}
+
+function closeCreatorUnsavedModal(){
+  creatorUnsavedModal.classList.remove("open");
+  creatorUnsavedModal.setAttribute("aria-hidden","true");
+}
+
+creatorUnsavedModal.addEventListener("click",e=>{
+  if(e.target===creatorUnsavedModal)closeCreatorUnsavedModal();
+  if(e.target.closest("#creatorUnsavedReturn"))closeCreatorUnsavedModal();
+  if(e.target.closest("#creatorUnsavedClose")){
+    closeCreatorUnsavedModal();
+    closeCreatorModal();
+  }
+});
+
 function creatorStageByNumber(number){
   return creatorRemoteStages.find(stage=>Number(stage.stage_number)===Number(number));
 }
@@ -934,7 +1071,6 @@ function captureCreatorEditorDraft(){
     riddleText:document.getElementById("stageRiddle")?.value || "",
     extraText:document.getElementById("stageExtra")?.value || "",
     hint1:document.getElementById("stageHint1")?.value || "",
-    hint2:document.getElementById("stageHint2")?.value || "",
     newPassword:document.getElementById("stagePassword")?.value || "",
     acceptedAnswers:document.getElementById("stageAccepted")?.value || "",
     successText:document.getElementById("stageSuccess")?.value || ""
@@ -1034,8 +1170,7 @@ function renderCreatorEditor(){
       <div class="creator-field full"><label for="stageIntro">Описание / вступление</label><textarea id="stageIntro">${escapeHtml(draft?.introText !== undefined?draft.introText:(stage.intro_text || ""))}</textarea></div>
       <div class="creator-field full"><label for="stageRiddle">Текст загадки</label><textarea id="stageRiddle">${escapeHtml(draft?.riddleText !== undefined?draft.riddleText:(stage.riddle_text || ""))}</textarea></div>
       <div class="creator-field full"><label for="stageExtra">Дополнительный текст</label><textarea id="stageExtra">${escapeHtml(draft?.extraText !== undefined?draft.extraText:(stage.extra_text || ""))}</textarea></div>
-      <div class="creator-field"><label for="stageHint1">Подсказка 1</label><textarea id="stageHint1">${escapeHtml(draft?.hint1 !== undefined?draft.hint1:(stage.hint1 || ""))}</textarea></div>
-      <div class="creator-field"><label for="stageHint2">Подсказка 2</label><textarea id="stageHint2">${escapeHtml(draft?.hint2 !== undefined?draft.hint2:(stage.hint2 || ""))}</textarea></div>
+      <div class="creator-field full"><label for="stageHint1">Подсказка</label><textarea id="stageHint1">${escapeHtml(draft?.hint1 !== undefined?draft.hint1:(stage.hint1 || ""))}</textarea></div>
       <div class="creator-field"><label for="stagePassword">Новый пароль</label><input id="stagePassword" type="text" autocomplete="off" placeholder="Пусто — не менять" value="${escapeHtml(draft?.newPassword || "")}"></div>
       <div class="creator-field"><label for="stageAccepted">Дополнительные допустимые ответы</label><textarea id="stageAccepted" placeholder="Один вариант на строку">${escapeHtml(draft?.acceptedAnswers !== undefined?draft.acceptedAnswers:creatorArrayText(stage.accepted_answers))}</textarea></div>
       <div class="creator-field full"><label for="stageSuccess">Сообщение после правильного ответа</label><textarea id="stageSuccess">${escapeHtml(draft?.successText !== undefined?draft.successText:(stage.success_text || ""))}</textarea></div>
@@ -1061,9 +1196,8 @@ function openCreatorPreview(number){
   const riddle=document.getElementById("stageRiddle")?.value || "";
   const extra=document.getElementById("stageExtra")?.value || "";
   const hint1=document.getElementById("stageHint1")?.value || "";
-  const hint2=document.getElementById("stageHint2")?.value || "";
   const success=document.getElementById("stageSuccess")?.value || "";
-  const hints=[hint1,hint2].filter(hint=>hint.trim());
+  const hints=hint1.trim()?[hint1]:[];
   const modal=document.getElementById("creatorPreviewModal");
   const content=document.getElementById("creatorPreviewContent");
   content.innerHTML=`
@@ -1102,7 +1236,6 @@ async function saveCreatorStage(number){
     riddle_text:document.getElementById("stageRiddle").value,
     extra_text:document.getElementById("stageExtra").value,
     hint1:document.getElementById("stageHint1").value,
-    hint2:document.getElementById("stageHint2").value,
     success_text:document.getElementById("stageSuccess").value,
     is_active:true,
     accepted_answers:creatorTextArray(document.getElementById("stageAccepted").value)
@@ -1111,6 +1244,7 @@ async function saveCreatorStage(number){
   await window.saveSupabaseStage(number,payload);
   Object.assign(stage,payload);
   if(password.trim())stage.password=password;
+  delete creatorStageDrafts[number];
   const stageIndex=questData.stages.findIndex(item=>Number(item.stage_number)===number);
   if(stageIndex>=0){
     const memoryPayload={...stage};
@@ -1134,6 +1268,7 @@ async function saveCreatorFinal(){
   };
   await window.saveSupabaseConfig(payload);
   creatorRemoteConfig=Object.assign({},creatorRemoteConfig,payload);
+  creatorFinalDraft=null;
   questData.final={
     digits:parseDigitsValue(payload.final_digits),
     finalAnswer:payload.final_answer,
@@ -1198,8 +1333,8 @@ creatorSignature.addEventListener("keydown",e=>{
 });
 
 creatorModal.addEventListener("click",e=>{
-  if(e.target===creatorModal)closeCreatorModal();
-  if(e.target.closest("#creatorPanelClose")||e.target.closest("#creatorCancel"))closeCreatorModal();
+  if(e.target===creatorModal)requestCloseCreatorModal();
+  if(e.target.closest("#creatorPanelClose")||e.target.closest("#creatorCancel"))requestCloseCreatorModal();
   const targetButton=e.target.closest("[data-creator-target]");
   if(targetButton){
    captureCreatorEditorDraft();
