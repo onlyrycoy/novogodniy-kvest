@@ -730,15 +730,17 @@ function checkFinalAnswer(){
     finalReactionLock=true;
     input.disabled=true;
     document.getElementById("checkFinalAnswer").disabled=true;
-    const reaction=document.getElementById("finalReaction");
-    reaction.classList.add("active");
-    reaction.setAttribute("aria-hidden","false");
-    setTimeout(()=>{
-      reaction.classList.remove("active");
-      reaction.setAttribute("aria-hidden","true");
-      finalReactionLock=false;
-      changeScreen("ending");
-    },3200);
+    runPasswordReaction(null,"correct",()=>{
+      const reaction=document.getElementById("finalReaction");
+      reaction.classList.add("active");
+      reaction.setAttribute("aria-hidden","false");
+      setTimeout(()=>{
+        reaction.classList.remove("active");
+        reaction.setAttribute("aria-hidden","true");
+        finalReactionLock=false;
+        changeScreen("ending");
+      },3200);
+    },"","ЗАЕБИСЬ");
   }else{
     result.textContent="Ответ не принят.";
   }
@@ -787,7 +789,7 @@ function updateQuestForwardButton(){
 let passwordReactionLock=false;
 let finalReactionLock=false;
 
-function runPasswordReaction(stageIndex,type,onComplete,successText){
+function runPasswordReaction(stageIndex,type,onComplete,successText,labelText){
   if(passwordReactionLock)return;
   passwordReactionLock=true;
   const overlay=document.getElementById("reactionOverlay");
@@ -798,7 +800,9 @@ function runPasswordReaction(stageIndex,type,onComplete,successText){
   if(button)button.disabled=true;
   overlay.className=`reaction-overlay active ${type==="correct"?"correct-success":"wrong"}`;
   overlay.setAttribute("aria-hidden","false");
-  label.textContent=type==="correct"?"ПАРОЛЬ ПРИНЯТ":"НЕВЕРНЫЙ ПАРОЛЬ";
+  label.textContent=type==="correct"
+    ? (labelText || "ПАРОЛЬ ПРИНЯТ")
+    : "НЕВЕРНЫЙ ПАРОЛЬ";
   const successElement=document.getElementById("reactionSuccessText");
   if(successElement){
     successElement.textContent=type==="correct"?String(successText||"").trim(): "";
