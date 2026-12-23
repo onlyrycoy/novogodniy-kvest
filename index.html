@@ -50,14 +50,14 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 .creator-modal button{-webkit-tap-highlight-color:transparent}
 @keyframes creatorIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 .creator-modal.creator-panel-open{align-items:stretch}
-.creator-modal.creator-panel-open .creator-actions{display:block}
-.creator-modal.creator-panel-open .creator-dialog{width:min(980px,100%);height:min(860px,calc(100dvh - 40px));margin:auto;padding:0;display:flex;flex-direction:column;text-align:left;overflow:hidden}
+.creator-modal.creator-panel-open .creator-actions{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.creator-modal.creator-panel-open .creator-dialog{width:min(980px,100%);height:min(860px,calc(100dvh - 40px));max-height:calc(100dvh - 40px);margin:auto;padding:0;display:flex;flex-direction:column;text-align:left;overflow:hidden}
 .creator-modal.creator-panel-open #creatorTitle{display:none}
 .creator-modal.creator-panel-open .creator-dialog h2{margin:0}
-.creator-panel-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid rgba(215,179,106,.22)}
+.creator-panel-header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid rgba(215,179,106,.22)}
 .creator-panel-header h2{font-size:26px;letter-spacing:3px}
 .creator-panel-close{min-height:42px!important;width:auto!important;padding:0 16px!important;font-size:17px!important}
-.creator-panel-body{min-height:0;overflow:auto;padding:18px 24px 24px}
+.creator-panel-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:18px 24px 24px}
 .creator-stage-nav{display:grid;grid-template-columns:repeat(7,minmax(80px,1fr));gap:8px;margin-bottom:18px}
 .creator-stage-nav button{min-height:48px!important;border:1px solid var(--gold-soft)!important;border-radius:12px!important;background:#090909!important;color:#f2eee5!important;font-size:17px!important;box-shadow:none!important}
 .creator-stage-nav button.active{border-color:var(--gold)!important;color:#efc978!important;background:#1d1810!important}
@@ -78,14 +78,14 @@ h1{font-size:clamp(43px,11vw,76px);font-weight:400;line-height:.92;letter-spacin
 .creator-reset-confirm{max-width:430px;margin:0 auto;text-align:center}
 @media(max-width:700px){
  .creator-modal.creator-panel-open{padding:0}
- .creator-modal.creator-panel-open .creator-dialog{width:100%;height:100dvh;border-radius:0}
+ .creator-modal.creator-panel-open .creator-dialog{width:100%;height:100dvh;height:100svh;max-height:100dvh;max-height:100svh;border-radius:0}
  .creator-panel-header{padding:14px 16px}
  .creator-panel-header h2{font-size:21px}
  .creator-panel-body{padding:14px 16px 22px}
  .creator-stage-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
  .creator-fields{grid-template-columns:1fr}
  .creator-field.full{grid-column:auto}
- .creator-footer{position:sticky;bottom:-22px;background:#0a0a09;padding:12px 0 22px;flex-wrap:wrap}
+ .creator-footer{background:#0a0a09;padding:12px 0 22px;flex-wrap:wrap}
  .creator-footer .gold-button{flex:1 1 150px}
 }
 
